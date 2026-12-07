@@ -148,7 +148,10 @@ _Ultimo aggiornamento: 2026-12-07_
   - `--section` a 3,5rem sotto i 768 px (vale anche per le pagine progetto).
   - Risultato a 390 px: da 13,9 a 7,8 schermate.
   - Filippo non ha scelto la griglia 2×2 per i numeri di About.
-  - Bug segnalato da Filippo su iPhone/Safari: "la card si ingrandisce mentre sposto le card". Non si riproduce né in Chrome né in WebKit automatizzato. Causa più probabile: lo zoom col doppio tocco di Safari, perché gli swipe rapidi vengono letti come doppio tocco. Soluzione: `touch-action: manipulation` su `html` e sui caroselli `.stack` e `.bento` (`touch-action` non si eredita oltre un contenitore scorrevole). Prima era stato tolto anche lo zoom GSAP delle copertine sotto i 768 px. **Da confermare sul telefono di Filippo.**
+  - Bug segnalato da Filippo su iPhone/Safari: "la card si ingrandisce mentre sposto le card". Causa vera, scoperta dalle sue risposte ("si apre il progetto"): Safari prendeva alcuni swipe per un tocco sul link che copre tutta la card (`.stack-link::after`). Si apriva il progetto, e la transizione animata della copertina (`view-transition-name: cover-…`) sembrava la card che si ingrandisce.
+    - Soluzione in `Work.astro`: il carosello ignora il clic se nello stesso gesto il dito si è spostato di più di 10 px, o se il carosello ha scorso negli ultimi 300 ms. Verificato in Chrome con gesti touch veri: gli swipe non aprono più il progetto, il tocco sì.
+    - Tentativi precedenti, rimasti perché innocui: niente zoom GSAP delle copertine sotto i 768 px; `touch-action: manipulation` su `html`, `.stack` e `.bento`.
+    - **Da confermare sul telefono di Filippo.**
 - [ ] Far approvare a Filippo le frasi nuove che non erano nel vecchio sito:
   - testo contatti ("Open to conversations…") in `Footer.astro`;
   - testi della pagina 404.

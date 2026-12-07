@@ -110,6 +110,45 @@ const pad = (n: number) => String(n).padStart(2, '0');
   // Phones: the featured cards become a swipe carousel; keep the dots in sync.
   const stack = document.querySelector<HTMLElement>('[data-stack]');
   const dots = document.querySelectorAll<HTMLElement>('[data-stack-dots] span');
+  // Each card is one big link. On iPhone some swipes ended as a click and opened the project
+  // (the cover then grew into the case-study page). Ignore clicks that end a swipe or land
+  // while the carousel is still moving; a deliberate tap still opens the project.
+  if (stack) {
+    let startX = 0;
+    let startY = 0;
+    let moved = false;
+    let lastScroll = 0;
+    stack.addEventListener(
+      'touchstart',
+      (e) => {
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+        moved = false;
+      },
+      { passive: true },
+    );
+    stack.addEventListener(
+      'touchmove',
+      (e) => {
+        const t = e.touches[0];
+        if (Math.abs(t.clientX - startX) > 10 || Math.abs(t.clientY - startY) > 10) moved = true;
+      },
+      { passive: true },
+    );
+    stack.addEventListener('scroll', () => (lastScroll = performance.now()), { passive: true });
+    stack.addEventListener(
+      'click',
+      (e) => {
+        if (moved || performance.now() - lastScroll < 300) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+        moved = false;
+      },
+      true,
+    );
+  }
+
   if (stack && dots.length) {
     let frame = 0;
     stack.addEventListener(

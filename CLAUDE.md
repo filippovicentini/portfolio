@@ -151,6 +151,7 @@ _Ultimo aggiornamento: 2026-12-07_
   - Bug segnalato da Filippo su iPhone/Safari: "la card si ingrandisce mentre sposto le card". Causa vera, scoperta dalle sue risposte ("si apre il progetto"): Safari prendeva alcuni swipe per un tocco sul link che copre tutta la card (`.stack-link::after`). Si apriva il progetto, e la transizione animata della copertina (`view-transition-name: cover-…`) sembrava la card che si ingrandisce.
     - Soluzione in `Work.astro`: il carosello ignora il clic se nello stesso gesto il dito si è spostato di più di 10 px, o se il carosello ha scorso negli ultimi 300 ms. Verificato in Chrome con gesti touch veri: gli swipe non aprono più il progetto, il tocco sì.
     - Tentativi precedenti, rimasti perché innocui: niente zoom GSAP delle copertine sotto i 768 px; `touch-action: manipulation` su `html`, `.stack` e `.bento`.
+    - Dopo questa correzione Filippo vedeva ancora "allargarsi ad ogni tocco": era l'animazione stessa della copertina verso la pagina progetto. Sotto i 768 px è stata tolta (`view-transition-name: none !important` in `global.css`); resta la dissolvenza della pagina. Su desktop l'animazione c'è ancora.
     - **Da confermare sul telefono di Filippo.**
 - [ ] Far approvare a Filippo le frasi nuove che non erano nel vecchio sito:
   - testo contatti ("Open to conversations…") in `Footer.astro`;

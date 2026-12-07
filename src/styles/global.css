@@ -412,6 +412,15 @@ p {
   animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/* Phones: no cover morph between a project card and its page. On iPhone the cover growing
+   into the page looked like the carousel card getting bigger on every tap. The page still
+   cross-fades. The names are set inline on the cover images, hence !important. */
+@media (max-width: 767px) {
+  [style*='view-transition-name'] {
+    view-transition-name: none !important;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

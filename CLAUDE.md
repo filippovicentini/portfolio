@@ -51,9 +51,44 @@ npm run preview   # in Astro 7 parte come demone: `npx astro preview stop` per f
 - GSAP: con i filtri usare sempre `fromTo` con un valore iniziale esplicito (`brightness(1)`). Interpolare da `none` parte da 0.
 - **Commit e push solo quando Filippo lo chiede.** Lavorare su rami, non su `main`.
 
-## Verifica visiva
+## Skill del progetto
 
-Chrome è installato. Per gli screenshot si usa `puppeteer-core` (installato nella scratchpad, non nel progetto) con `executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'`:
+Installate il 2026-12-07 in `.claude/skills/`, versioni fissate in `skills-lock.json`. Aggiornarle con `npx skills update -p`. Sono state scelte solo fonti affidabili e i file sono stati controllati prima dell'installazione.
+
+| Skill | Fonte | Quando usarla |
+| --- | --- | --- |
+| `frontend-design` | anthropics/skills | nuove sezioni, restyling, scelte visive |
+| `gsap-core`, `gsap-scrolltrigger`, `gsap-plugins`, `gsap-performance` | greensock (ufficiali) | qualsiasi modifica alle animazioni (`motion.ts`, script nei componenti) |
+| `web-quality-audit` | addyosmani/web-quality-skills | audit complessivo prima di un rilascio |
+| `performance`, `accessibility`, `seo` | addyosmani/web-quality-skills | ottimizzazioni mirate, audit specifici |
+
+Scartata `astrolicious/agent-skills@astro`: repo con troppo poche stelle per fidarsi. Per Astro va bene la documentazione ufficiale.
+
+Filippo ha deciso il 2026-12-07 di **non** aggiungere `core-web-vitals`, `best-practices` e la skill di progetto `verifica-visiva` (presenti nel progetto punto-autoricambi). Non riproporle.
+
+## Verifica visiva (regola)
+
+**Dopo ogni modifica visibile, verificare il sito nel browser vero con il plugin `chrome-devtools-mcp`** (marketplace `claude-plugins-official`, attivato in `.claude/settings.json`). È lo stesso plugin del progetto punto-autoricambi. Regola richiesta da Filippo il 2026-12-07. Una modifica di interfaccia non è finita finché non è passata da questo controllo.
+
+- Skill del plugin da caricare:
+  - `chrome-devtools` sempre;
+  - `a11y-debugging` per l'accessibilità;
+  - `debug-optimize-lcp` per la velocità di caricamento.
+- Dove controllare:
+  - `npm run build` + `npx astro preview` (http://localhost:4321) per le modifiche locali;
+  - l'URL di anteprima o di produzione dopo un deploy.
+- Cosa controllare:
+  - screenshot a larghezze 390 (smartphone), 820 (tablet) e 1440 (desktop), scorrendo tutta la homepage e almeno una pagina progetto;
+  - errori in console;
+  - focus da tastiera;
+  - contrasto;
+  - spostamenti del layout;
+  - `prefers-reduced-motion`;
+  - le interazioni toccate dalla modifica (⌘K, menu, link).
+- Le anteprime `*.filippo-vicentini.pages.dev` sono dietro Cloudflare Access: da browser automatico non si aprono. Usare il preview locale.
+- Il plugin si attiva solo all'avvio di una sessione. Se i suoi strumenti non ci sono, dirlo a Filippo e nel frattempo usare il ripiego qui sotto, senza fingere di aver usato il plugin.
+
+**Ripiego, senza plugin:** `puppeteer-core` (installato nella scratchpad, non nel progetto) con `executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'`:
 
 - `--disable-webgl` per screenshot veloci;
 - `--use-angle=swiftshader --enable-unsafe-swiftshader` per vedere la rete neurale (lento);

@@ -1,6 +1,5 @@
 ---
-import Icon from '../Icon.astro';
-import { skills, foundation, additionalTools, languages } from '../../data/site';
+import { skills, additionalTools, languages } from '../../data/site';
 ---
 
 <section class="section skills" id="skills" aria-labelledby="skills-title">
@@ -8,37 +7,18 @@ import { skills, foundation, additionalTools, languages } from '../../data/site'
     <header class="section-head">
       <p class="eyebrow mono" data-reveal>Skills</p>
       <h2 id="skills-title" data-split>Built around AI. <em>Grounded in data.</em></h2>
-      <p data-reveal>A practical stack for building, evaluating, and deploying AI solutions end to end.</p>
     </header>
-
-    <div class="foundation" data-reveal>
-      <span class="mono">Core foundation</span>
-      <ul>
-        {foundation.map((f) => <li>{f}</li>)}
-      </ul>
-    </div>
 
     <ul class="bento" data-reveal-stagger>
       {
-        skills.map((s, i) => (
+        skills.map((s) => (
           <li class="skill" data-spotlight data-tilt="4">
-            <div class="skill-top mono">
-              <span>{String(i + 1).padStart(2, '0')}</span>
-              <span>{s.key}</span>
-            </div>
             <h3>{s.title}</h3>
-            <p class="skill-verbs mono">{s.verbs}</p>
-            <p class="skill-body">{s.body}</p>
             <ul class="skill-tools" aria-label={`${s.title} tools`}>
               {s.tools.map((t) => (
                 <li class="chip">{t}</li>
               ))}
             </ul>
-            {s.proof && (
-              <a class="skill-proof mono" href={`/projects/${s.proof.slug}`}>
-                Proof · {s.proof.label} <Icon name="arrow-up-right" size={13} />
-              </a>
-            )}
           </li>
         ))
       }
@@ -58,37 +38,6 @@ import { skills, foundation, additionalTools, languages } from '../../data/site'
 </section>
 
 <style>
-  .foundation {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 1rem 2rem;
-    margin-bottom: 1rem;
-    padding: 1.4rem 1.6rem;
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    background: linear-gradient(90deg, rgba(139, 156, 255, 0.1), rgba(94, 224, 255, 0.04));
-  }
-  .foundation .mono {
-    color: var(--accent-2);
-  }
-  .foundation ul {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem 1.5rem;
-  }
-  .foundation li {
-    font-size: var(--fs-xl);
-    font-weight: 600;
-    letter-spacing: -0.03em;
-  }
-  .foundation li + li::before {
-    margin-right: 1.5rem;
-    content: '/';
-    color: var(--muted);
-    font-weight: 300;
-  }
-
   .bento {
     display: grid;
     gap: 1rem;
@@ -146,50 +95,19 @@ import { skills, foundation, additionalTools, languages } from '../../data/site'
   .skill:hover::after {
     opacity: 1;
   }
-  .skill-top {
-    display: flex;
-    justify-content: space-between;
-    color: var(--muted);
-    font-size: 0.6875rem;
-  }
   .skill h3 {
-    margin-top: 1.5rem;
     font-size: clamp(1.6rem, 1.2rem + 1.2vw, 2.25rem);
     letter-spacing: -0.045em;
-  }
-  .skill-verbs {
-    background: var(--grad);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-    font-size: 0.6875rem;
-  }
-  .skill-body {
-    color: var(--ink-2);
-    font-size: var(--fs-sm);
   }
   .skill-tools {
     display: flex;
     flex-wrap: wrap;
     gap: 0.35rem;
-    margin-top: auto;
-    padding-top: 0.75rem;
+    padding-top: 0.5rem;
   }
   .skill-tools .chip {
     height: 26px;
     font-size: 0.75rem;
-  }
-  .skill-proof {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    align-self: flex-start;
-    color: var(--accent-2);
-    font-size: 0.6875rem;
-  }
-  .skill-proof:hover {
-    text-decoration: underline;
-    text-underline-offset: 4px;
   }
 
   .skills-extra {

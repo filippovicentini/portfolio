@@ -130,9 +130,15 @@ _Ultimo aggiornamento: 2026-12-07_
   - contrasto 1,35:1 delle parole del manifesto non ancora "accese" (opacità 0,14): decisione estetica di Filippo;
   - header HSTS e frame-ancestors, avviso deprecazione `THREE.Clock`, input della palette senza `name`, copertina di Processing Times troppo grande su mobile.
 - [ ] Filippo ha detto che "c'è qualcosa da migliorare": raccogliere i suoi feedback.
+- **2026-12-07 — Homepage più minimal** sul ramo `minimal-desktop`, su richiesta di Filippo ("su PC troppe scritte inutili"). Tagli scelti da lui, validi per tutti i dispositivi:
+  - via i sottotitoli accanto ai titoli di Work, Experience, Skills ed Education, e la nota "I care about the whole path…" in About;
+  - Experience: i riquadri delle aree di lavoro sono diventati chip con i soli titoli; via il riquadro "Selected work project";
+  - Skills: le card mostrano solo titolo e strumenti (via numero, chiave, verbi, descrizione e link "Proof"); via la barra "Core foundation";
+  - Footer: via la riga delle competenze, l'orologio e la scritta gigante "Vicentini".
+  - Filippo **non** ha voluto togliere: gli extra della hero (lista focus, riga in basso, orologio nella barra), il marquee e le descrizioni delle lauree in Education. Non riproporli.
+  - In `site.ts` restano i campi non più mostrati (`foundation`, `key`/`verbs`/`body`/`proof` delle skills, `body` e `project` delle esperienze), così si possono ripristinare.
+  - Homepage desktop: da circa 11.900 a 10.600 px, da circa 1.130 a 820 parole.
 - [ ] Far approvare a Filippo le frasi nuove che non erano nel vecchio sito:
-  - nota sotto il manifesto ("I care about the whole path…") in `About.astro`;
-  - "Two years building machine learning…" in `Experience.astro`;
   - testo contatti ("Open to conversations…") in `Footer.astro`;
   - testi della pagina 404.
 - [ ] Idee possibili, solo se Filippo le vuole:

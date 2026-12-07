@@ -1,5 +1,4 @@
 ---
-import Icon from '../Icon.astro';
 import { experience } from '../../data/site';
 ---
 
@@ -8,7 +7,6 @@ import { experience } from '../../data/site';
     <header class="exp-head">
       <p class="eyebrow mono" data-reveal>Experience</p>
       <h2 id="exp-title" data-split>From data science.<br /><span class="gradient-text">To production AI.</span></h2>
-      <p class="exp-lead" data-reveal>Two years building machine learning for real manufacturing and business workflows at Manni Group.</p>
     </header>
 
     <ol class="timeline" data-timeline>
@@ -24,19 +22,11 @@ import { experience } from '../../data/site';
             <h3 data-split>{job.role}</h3>
             <p class="role-company">{job.company}</p>
             <p class="role-summary" data-reveal>{job.summary}</p>
-            <ul class="role-focus" data-reveal-stagger>
+            <ul class="role-focus" aria-label="Focus areas" data-reveal>
               {job.focus.map((f) => (
-                <li data-spotlight>
-                  <span class="mono">{f.title}</span>
-                  <p>{f.body}</p>
-                </li>
+                <li class="chip">{f.title}</li>
               ))}
             </ul>
-            <a class="role-link" href={`/projects/${job.project.slug}`} data-reveal>
-              <span class="mono">{job.project.label}</span>
-              <strong>{job.project.title}</strong>
-              <Icon name="arrow-up-right" size={18} />
-            </a>
           </li>
         ))
       }
@@ -82,12 +72,6 @@ import { experience } from '../../data/site';
     font-size: clamp(2.3rem, 1.3rem + 2.8vw, 4rem);
     letter-spacing: -0.05em;
     line-height: 0.98;
-  }
-  .exp-lead {
-    max-width: 36ch;
-    margin-top: 1.75rem;
-    color: var(--ink-2);
-    font-size: var(--fs-lg);
   }
 
   .timeline {
@@ -163,73 +147,9 @@ import { experience } from '../../data/site';
     color: var(--ink-2);
   }
   .role-focus {
-    display: grid;
-    gap: 0.75rem;
-    margin-top: 2rem;
-  }
-  @media (min-width: 640px) {
-    .role-focus {
-      grid-template-columns: 1fr 1fr;
-    }
-  }
-  .role-focus li {
-    --mx: 50%;
-    --my: 50%;
-    padding: 1.25rem 1.35rem;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-sm);
-    background:
-      radial-gradient(240px circle at var(--mx) var(--my), rgba(139, 156, 255, 0.1), transparent 70%),
-      var(--surface);
-    transition: border-color 0.4s;
-  }
-  .role-focus li:hover {
-    border-color: var(--line-2);
-  }
-  .role-focus .mono {
-    color: var(--accent-2);
-    font-size: 0.6875rem;
-  }
-  .role-focus p {
-    margin-top: 0.5rem;
-    color: var(--ink-2);
-    font-size: var(--fs-sm);
-  }
-  .role-link {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    gap: 0.25rem 1rem;
-    align-items: center;
-    margin-top: 1.25rem;
-    padding: 1.15rem 1.35rem;
-    border: 1px solid var(--line-2);
-    border-radius: var(--radius-sm);
-    transition:
-      background-color 0.4s,
-      color 0.4s;
-  }
-  .role-link .mono {
-    grid-column: 1;
-    color: var(--muted);
-    font-size: 0.625rem;
-  }
-  .role-link strong {
-    grid-column: 1;
-    font-weight: 550;
-  }
-  .role-link :global(svg) {
-    grid-row: 1 / 3;
-    grid-column: 2;
-    transition: transform 0.5s var(--ease);
-  }
-  .role-link:hover {
-    background: var(--ink);
-    color: var(--bg);
-  }
-  .role-link:hover .mono {
-    color: var(--bg);
-  }
-  .role-link:hover :global(svg) {
-    transform: rotate(45deg);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: 1.5rem;
   }
 </style>

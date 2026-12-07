@@ -157,6 +157,7 @@ _Ultimo aggiornamento: 2026-12-07_
 - **2026-12-07 — Skills ed Education su smartphone** sul ramo `mobile-skills-edu`, su richiesta di Filippo ("migliorare e modernizzare"). Solo sotto i 768 px, stesso markup:
   - Skills: carosello sistemato (scelta di Filippo, al posto di lista o pillole). Card alte quanto il loro contenuto, larghezza bloccata come in Work, puntini di posizione; "Additional tools" e "Languages" come righe semplici con l'etichetta sopra, senza riquadri tratteggiati.
   - Education: tessere "bento" (Filippo voleva "qualcosa di più moderno"; scartate linea del tempo, card pulite, voto in primo piano, badge, carosello). Tessera larga per la magistrale con il voto grande a gradiente e il link alla tesi; tessera larga per la triennale; le due certificazioni come tessere affiancate, senza riquadro esterno.
+  - About: tolta su tutti i dispositivi la griglia dei numeri (R², ROC AUC, 110/110, 3 feature YOLO), su richiesta di Filippo. I dati restano in `stats` di `site.ts`. Homepage a 390 px: 7,4 schermate.
   - I puntini dei caroselli ora sono condivisi: classe `.carousel-dots` in `global.css` e `src/scripts/carousel-dots.ts`. In fondo al carosello si accende sempre l'ultimo puntino.
 - [ ] Far approvare a Filippo le frasi nuove che non erano nel vecchio sito:
   - testo contatti ("Open to conversations…") in `Footer.astro`;

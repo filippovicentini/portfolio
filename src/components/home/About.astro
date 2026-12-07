@@ -1,7 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import portrait from '../../assets/filippo.jpg';
-import { profile, stats } from '../../data/site';
+import { profile } from '../../data/site';
 ---
 
 <section class="section about" id="about" aria-labelledby="about-title">
@@ -35,20 +35,6 @@ import { profile, stats } from '../../data/site';
         </p>
       </div>
     </div>
-
-    <ul class="stats" data-reveal-stagger>
-      {
-        stats.map((s) => (
-          <li class="stat">
-            <strong class="stat-value" data-count={s.value} data-decimals={s.decimals} data-suffix={s.suffix ?? ''}>
-              {s.value.toFixed(s.decimals)}
-              {s.suffix}
-            </strong>
-            <span>{s.label}</span>
-          </li>
-        ))
-      }
-    </ul>
   </div>
 </section>
 
@@ -118,52 +104,5 @@ import { profile, stats } from '../../data/site';
   }
   .about-manifesto-words {
     display: block;
-  }
-
-  .stats {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    margin-top: clamp(4rem, 3rem + 4vw, 7rem);
-    border-top: 1px solid var(--line);
-  }
-  @media (min-width: 900px) {
-    .stats {
-      grid-template-columns: repeat(4, 1fr);
-    }
-  }
-  .stat {
-    display: grid;
-    align-content: start;
-    gap: 0.75rem;
-    padding: 1.75rem 1.25rem 0 0;
-  }
-  .stat + .stat {
-    padding-left: 1.25rem;
-    border-left: 1px solid var(--line);
-  }
-  @media (max-width: 899px) {
-    .stat:nth-child(3) {
-      padding-left: 0;
-      border-left: 0;
-    }
-    .stat:nth-child(n + 3) {
-      padding-top: 2rem;
-    }
-  }
-  .stat-value {
-    background: var(--grad);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-    font-size: clamp(2.4rem, 1.5rem + 3vw, 4.5rem);
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
-    letter-spacing: -0.05em;
-    line-height: 1;
-  }
-  .stat span {
-    max-width: 24ch;
-    color: var(--muted);
-    font-size: var(--fs-sm);
   }
 </style>

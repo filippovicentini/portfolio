@@ -71,16 +71,22 @@ _Ultimo aggiornamento: 2026-12-07_
   - Verificati desktop, mobile, case study, ⌘K, menu mobile, reduced motion, 404 e vecchi URL `.html`.
 - Build settings di Cloudflare Pages aggiornati da Filippo.
 
+- 2026-12-07 — Commit `c7d7961` pushato su `redesign-neural`; build Cloudflare riuscita.
+  - Il push SSH da Claude fallisce: la chiave è protetta da passphrase e non è caricata nell'agent. Usare `git -c credential.helper= -c credential.helper='!gh auth git-credential' push https://github.com/filippovicentini/portfolio.git <ramo>`.
+
 ### Da fare / da decidere
 
-- [ ] Commit, push di `redesign-neural` e controllo dell'URL di anteprima di Cloudflare.
+- [x] Anteprime sbloccate (2026-12-07):
+  - Il Bulk Redirect `pages_to_custom_domain` (account-level) aveva "Include subdomains" attivo e mandava anche le anteprime su `filippovicentini.dev`. Filippo ha tolto quella spunta; il redirect resta solo per `filippo-vicentini.pages.dev`.
+  - Le anteprime sono protette da **Cloudflare Access** (302 verso `filippo-vicentini-pages.cloudflareaccess.com`): solo Filippo può vederle dopo il login, Claude no. Per verifiche visive Claude usa il preview locale.
+- [x] Filippo ha visto l'anteprima: "mi piace". Pubblicato subito: `redesign-neural` unito a `main` (fast-forward) il 2026-12-07.
+- Nota: il sito attuale in produzione risponde 200 con la homepage agli URL inesistenti. Il nuovo sito ha `404.astro`.
 - [ ] Filippo ha detto che "c'è qualcosa da migliorare": raccogliere i suoi feedback.
 - [ ] Far approvare a Filippo le frasi nuove che non erano nel vecchio sito:
   - nota sotto il manifesto ("I care about the whole path…") in `About.astro`;
   - "Two years building machine learning…" in `Experience.astro`;
   - testo contatti ("Open to conversations…") in `Footer.astro`;
   - testi della pagina 404.
-- [ ] Merge su `main` quando l'anteprima è approvata.
 - [ ] Idee possibili, solo se Filippo le vuole:
   - versione italiana del sito;
   - immagini di copertina per Amazon e Robotics;

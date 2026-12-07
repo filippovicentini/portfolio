@@ -1,0 +1,451 @@
+---
+import { getCollection } from 'astro:content';
+import { Image } from 'astro:assets';
+import Icon from '../Icon.astro';
+import { links } from '../../data/site';
+
+const all = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+const featured = all.filter((p) => p.data.featured);
+const more = all.filter((p) => !p.data.featured);
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+
+<section class="section work" id="work" aria-labelledby="work-title">
+  <div class="container">
+    <header class="section-head">
+      <p class="eyebrow mono" data-reveal>Selected work · {pad(featured.length)} case studies</p>
+      <h2 id="work-title" data-split>Theory meets <em>real-world problems.</em></h2>
+      <p data-reveal>Featured case studies across industry, machine learning, computer vision, and probability.</p>
+    </header>
+
+    <ol class="stack" data-stack>
+      {
+        featured.map((p, i) => (
+          <li class="stack-item" style={`--i:${i}; --h:${p.data.hue}`}>
+            <article class="stack-card" data-stack-card data-spotlight>
+              <div class="stack-info">
+                <div class="stack-top mono">
+                  <span class="stack-num">{pad(p.data.order)}</span>
+                  <span>{p.data.category}</span>
+                  <span class="stack-context">{p.data.context}</span>
+                </div>
+                <h3>
+                  <a href={`/projects/${p.id}`} class="stack-link" data-cursor="View case">
+                    {p.data.cardTitle}
+                  </a>
+                </h3>
+                <p class="stack-summary">{p.data.summary}</p>
+                <ul class="stack-tags">
+                  {p.data.tags.map((t) => (
+                    <li class="chip">{t}</li>
+                  ))}
+                </ul>
+                <div class="stack-foot">
+                  <span class="stack-cta">
+                    Read case study <Icon name="arrow-right" size={16} />
+                  </span>
+                  {p.data.github ? (
+                    <a class="stack-gh" href={p.data.github} target="_blank" rel="noreferrer">
+                      <Icon name="github" size={16} /> GitHub
+                    </a>
+                  ) : (
+                    <span class="stack-private mono">
+                      <Icon name="lock" size={13} /> Private code
+                    </span>
+                  )}
+                </div>
+              </div>
+              <div class="stack-media">
+                {p.data.cover && (
+                  <Image
+                    src={p.data.cover}
+                    alt={p.data.coverAlt ?? ''}
+                    widths={[480, 800, 1200]}
+                    sizes="(min-width: 960px) 50vw, 92vw"
+                    loading={i === 0 ? 'eager' : 'lazy'}
+                    style={`view-transition-name: cover-${p.id}`}
+                  />
+                )}
+                {p.data.signal && <span class="stack-signal mono">{p.data.signal}</span>}
+              </div>
+            </article>
+          </li>
+        ))
+      }
+    </ol>
+
+    <div class="more">
+      <div class="more-head">
+        <p class="eyebrow mono" data-reveal>More projects</p>
+        <a class="link-arrow mono" href={links.github} target="_blank" rel="noreferrer" data-reveal>
+          All repositories on GitHub <Icon name="arrow-up-right" size={14} />
+        </a>
+      </div>
+      <ul class="more-list" data-reveal-stagger>
+        {
+          more.map((p) => (
+            <li style={`--h:${p.data.hue}`}>
+              <a class="more-row" href={`/projects/${p.id}`} data-cursor="Open">
+                <span class="more-num mono">{pad(p.data.order)}</span>
+                <span class="more-title">{p.data.title}</span>
+                <span class="more-cat mono">{p.data.category}</span>
+                <span class="more-arrow">
+                  <Icon name="arrow-up-right" size={22} />
+                </span>
+                <span class="more-summary">{p.data.summary}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { gsap, ScrollTrigger, reduced } from '../../scripts/motion';
+
+  // As each card is covered by the next one, push it back in depth.
+  if (!reduced) {
+    const mm = gsap.matchMedia();
+    mm.add('(min-width: 768px) and (min-height: 640px)', () => {
+      const cards = gsap.utils.toArray<HTMLElement>('[data-stack-card]');
+      cards.forEach((card, i) => {
+        const next = cards[i + 1];
+        if (!next) return;
+        // Starts when the next card begins to overlap this one, ends when it fully covers it.
+        gsap.fromTo(
+          card,
+          { scale: 1, filter: 'brightness(1) blur(0px)' },
+          {
+            scale: 0.92,
+            filter: 'brightness(0.4) blur(2px)',
+            ease: 'none',
+            scrollTrigger: {
+              trigger: next.parentElement,
+              start: () => `top ${card.offsetHeight + 92}px`,
+              end: 'top 15%',
+              scrub: true,
+              invalidateOnRefresh: true,
+            },
+          },
+        );
+      });
+      return () => ScrollTrigger.refresh();
+    });
+
+    gsap.utils.toArray<HTMLElement>('[data-stack-card] .stack-media img').forEach((img) => {
+      gsap.fromTo(
+        img,
+        { scale: 1.15 },
+        { scale: 1, ease: 'none', scrollTrigger: { trigger: img, start: 'top bottom', end: 'center center', scrub: true } },
+      );
+    });
+  }
+</script>
+
+<style>
+  .stack {
+    display: grid;
+    gap: clamp(1.5rem, 1rem + 3vw, 4rem);
+  }
+  .stack-item {
+    position: sticky;
+    top: calc(var(--nav-h) + 1rem + var(--i) * 14px);
+  }
+  @media (max-width: 767px), (max-height: 639px) {
+    .stack-item {
+      position: relative;
+      top: 0;
+    }
+  }
+
+  .stack-card {
+    --mx: 50%;
+    --my: 50%;
+    position: relative;
+    display: grid;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: calc(var(--radius) + 6px);
+    background:
+      radial-gradient(120% 90% at 0% 0%, hsl(var(--h) 80% 60% / 0.13), transparent 55%),
+      linear-gradient(180deg, #0b1020, #070a14);
+    transform-origin: center top;
+    box-shadow: 0 -20px 60px -20px rgba(0, 0, 0, 0.8);
+    will-change: transform;
+  }
+  .stack-card::before {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    content: '';
+    pointer-events: none;
+    background: radial-gradient(480px circle at var(--mx) var(--my), hsl(var(--h) 90% 70% / 0.1), transparent 70%);
+    opacity: 0;
+    transition: opacity 0.5s;
+  }
+  .stack-card:hover::before {
+    opacity: 1;
+  }
+  .stack-card:hover {
+    border-color: hsl(var(--h) 80% 70% / 0.35);
+  }
+  @media (min-width: 960px) {
+    .stack-card {
+      grid-template-columns: 1fr 1.15fr;
+      min-height: min(72svh, 640px);
+    }
+  }
+
+  .stack-info {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    padding: clamp(1.5rem, 1rem + 2.5vw, 3.25rem);
+  }
+  .stack-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1rem;
+    color: var(--muted);
+    font-size: 0.6875rem;
+  }
+  .stack-num {
+    color: hsl(var(--h) 90% 75%);
+  }
+  .stack-context {
+    padding: 0.2rem 0.55rem;
+    border: 1px solid var(--line-2);
+    border-radius: 999px;
+  }
+  .stack-info h3 {
+    font-size: var(--fs-h3);
+    letter-spacing: -0.04em;
+    line-height: 1.02;
+    max-width: 18ch;
+  }
+  /* Stretched link: the whole card is clickable */
+  .stack-link::after {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    content: '';
+  }
+  .stack-summary {
+    max-width: 46ch;
+    color: var(--ink-2);
+  }
+  .stack-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+  .stack-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: auto;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--line);
+  }
+  .stack-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 550;
+  }
+  .stack-cta :global(svg) {
+    transition: transform 0.5s var(--ease);
+  }
+  .stack-card:hover .stack-cta :global(svg) {
+    transform: translateX(5px);
+  }
+  .stack-gh {
+    position: relative;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.45rem 0.85rem;
+    border: 1px solid var(--line-2);
+    border-radius: 999px;
+    color: var(--ink-2);
+    font-size: var(--fs-sm);
+    transition:
+      color 0.3s,
+      border-color 0.3s,
+      background-color 0.3s;
+  }
+  .stack-gh:hover {
+    border-color: var(--ink);
+    background: var(--ink);
+    color: var(--bg);
+  }
+  .stack-private {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: var(--muted);
+    font-size: 0.6875rem;
+  }
+
+  .stack-media {
+    position: relative;
+    min-height: 240px;
+    margin: 0 clamp(0.75rem, 0.5rem + 1vw, 1rem) clamp(0.75rem, 0.5rem + 1vw, 1rem);
+    overflow: hidden;
+    border-radius: var(--radius);
+    background: #f4f6fb;
+  }
+  @media (min-width: 960px) {
+    .stack-media {
+      margin: 1rem 1rem 1rem 0;
+    }
+  }
+  .stack-media :global(img) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    transition: filter 0.6s var(--ease);
+  }
+  .stack-media::after {
+    position: absolute;
+    inset: 0;
+    content: '';
+    background: linear-gradient(180deg, transparent 50%, rgba(4, 6, 12, 0.55)), hsl(var(--h) 60% 40% / 0.08);
+    pointer-events: none;
+  }
+  .stack-signal {
+    position: absolute;
+    left: 1rem;
+    bottom: 1rem;
+    z-index: 1;
+    padding: 0.45rem 0.8rem;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 999px;
+    background: rgba(4, 6, 12, 0.7);
+    backdrop-filter: blur(10px);
+    color: var(--ink);
+  }
+  @media (max-width: 959px) {
+    .stack-media {
+      aspect-ratio: 16 / 10;
+      min-height: 0;
+    }
+  }
+
+  /* More projects */
+  .more {
+    margin-top: clamp(5rem, 4rem + 5vw, 9rem);
+  }
+  .more-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+  .more-head .link-arrow {
+    color: var(--ink-2);
+  }
+  .more-list {
+    border-top: 1px solid var(--line);
+  }
+  .more-list li {
+    border-bottom: 1px solid var(--line);
+  }
+  .more-row {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 0.5rem 1.5rem;
+    align-items: center;
+    padding: clamp(1.5rem, 1rem + 1.5vw, 2.5rem) 0.5rem;
+    overflow: hidden;
+    isolation: isolate;
+  }
+  .more-row::before {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    content: '';
+    background: linear-gradient(90deg, hsl(var(--h) 80% 65% / 0.14), transparent 80%);
+    transform: scaleY(0);
+    transform-origin: bottom;
+    transition: transform 0.6s var(--ease);
+  }
+  .more-row:hover::before {
+    transform: scaleY(1);
+  }
+  .more-num {
+    color: hsl(var(--h) 90% 75%);
+  }
+  .more-title {
+    font-size: clamp(1.5rem, 1rem + 2.4vw, 3.25rem);
+    font-weight: 600;
+    letter-spacing: -0.045em;
+    line-height: 1.05;
+    transition: transform 0.6s var(--ease);
+  }
+  .more-row:hover .more-title {
+    transform: translateX(0.6rem);
+  }
+  .more-cat {
+    display: none;
+    color: var(--muted);
+  }
+  .more-arrow {
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    border: 1px solid var(--line-2);
+    border-radius: 50%;
+    transition:
+      background-color 0.4s,
+      color 0.4s,
+      transform 0.6s var(--ease);
+  }
+  .more-row:hover .more-arrow {
+    background: var(--ink);
+    color: var(--bg);
+    transform: rotate(45deg);
+  }
+  .more-summary {
+    grid-column: 2 / -1;
+    max-width: 60ch;
+    color: var(--ink-2);
+    font-size: var(--fs-sm);
+  }
+  @media (min-width: 900px) {
+    .more-row {
+      grid-template-columns: 4rem 1fr auto auto;
+    }
+    .more-cat {
+      display: block;
+    }
+    .more-summary {
+      grid-column: 2 / 4;
+      max-height: 0;
+      overflow: hidden;
+      opacity: 0;
+      transition:
+        max-height 0.6s var(--ease),
+        opacity 0.4s;
+    }
+    .more-row:hover .more-summary {
+      max-height: 6rem;
+      opacity: 1;
+    }
+  }
+</style>

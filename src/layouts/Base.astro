@@ -1,0 +1,90 @@
+---
+import '../styles/global.css';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import CommandPalette from '../components/CommandPalette.astro';
+import Cursor from '../components/Cursor.astro';
+import { profile, links } from '../data/site';
+
+interface Props {
+  title?: string;
+  description?: string;
+  home?: boolean;
+  image?: string;
+}
+
+const { title, description = profile.description, home = false, image = '/og.jpg' } = Astro.props;
+const fullTitle = title ? `${title} | ${profile.name}` : `${profile.name} | ${profile.role}`;
+const canonical = new URL(Astro.url.pathname.replace(/\.html$/, ''), Astro.site);
+const ogImage = new URL(image, Astro.site);
+
+const personLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: profile.name,
+  jobTitle: profile.role,
+  url: Astro.site?.toString(),
+  email: `mailto:${profile.email}`,
+  sameAs: [links.linkedin, links.github],
+  alumniOf: { '@type': 'CollegeOrUniversity', name: 'University of Verona' },
+  worksFor: { '@type': 'Organization', name: 'Manni Sipre S.p.A.' },
+};
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#04060c" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+
+    <meta property="og:type" content={home ? 'website' : 'article'} />
+    <meta property="og:site_name" content={profile.name} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    {home && <script type="application/ld+json" set:html={JSON.stringify(personLd)} />}
+
+    <script is:inline>
+      // Hide animated elements until the motion engine takes over.
+      // If it has not started within 2.5s (blocked JS, old browser), show everything.
+      document.documentElement.classList.add('js');
+      setTimeout(function () {
+        if (!window.__motionReady) document.documentElement.classList.add('motion-failed');
+      }, 2500);
+    </script>
+    <slot name="head" />
+  </head>
+  <body id="top">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <Nav home={home} />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer />
+    <CommandPalette />
+    <Cursor />
+
+    <script>
+      import { initMotion } from '../scripts/motion';
+      import { initCursor } from '../scripts/cursor';
+      import { initPalette } from '../scripts/palette';
+      initPalette();
+      initCursor();
+      initMotion();
+    </script>
+  </body>
+</html>

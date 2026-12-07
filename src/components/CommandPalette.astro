@@ -1,0 +1,265 @@
+---
+import { getCollection } from 'astro:content';
+import { profile, links } from '../data/site';
+
+const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+
+const navigate = [
+  { href: '/#work', title: 'Work', hint: 'Selected case studies', keywords: 'projects case studies portfolio', icon: '01' },
+  { href: '/#experience', title: 'Experience', hint: 'Career and current role', keywords: 'experience career manni sipre job', icon: '02' },
+  { href: '/#skills', title: 'Skills', hint: 'ML, Computer Vision, GenAI, MLOps', keywords: 'skills stack tools', icon: '03' },
+  { href: '/#education', title: 'Education', hint: 'Degrees and certifications', keywords: 'education university degree coursera ibm', icon: '04' },
+  { href: '/#contact', title: 'Contact', hint: 'Get in touch', keywords: 'contact email hire', icon: '05' },
+];
+const actions = [
+  { href: profile.cv, title: 'View CV', hint: 'Open curriculum vitae (PDF)', keywords: 'cv resume curriculum pdf download', icon: 'CV', external: true },
+  { href: `mailto:${profile.email}`, title: 'Send an email', hint: profile.email, keywords: 'mail email contact', icon: '@' },
+  { href: links.github, title: 'GitHub', hint: 'Browse repositories', keywords: 'github code repositories', icon: 'GH', external: true },
+  { href: links.linkedin, title: 'LinkedIn', hint: 'Professional profile', keywords: 'linkedin profile network', icon: 'IN', external: true },
+];
+---
+
+<dialog class="palette" data-palette aria-label="Command palette">
+  <div class="palette-panel">
+    <label class="palette-search">
+      <span class="mono" aria-hidden="true">&gt;_</span>
+      <input type="search" placeholder="Search projects, sections, links…" autocomplete="off" spellcheck="false" aria-label="Search" />
+      <kbd>Esc</kbd>
+    </label>
+    <div class="palette-results">
+      <section data-palette-group>
+        <p class="palette-group mono">Navigate</p>
+        {
+          navigate.map((i) => (
+            <a href={i.href} data-palette-item data-keywords={i.keywords}>
+              <span class="palette-icon mono">{i.icon}</span>
+              <span class="palette-text">
+                <strong>{i.title}</strong>
+                <small>{i.hint}</small>
+              </span>
+              <span class="palette-arrow">→</span>
+            </a>
+          ))
+        }
+      </section>
+      <section data-palette-group>
+        <p class="palette-group mono">Projects</p>
+        {
+          projects.map((p) => (
+            <a href={`/projects/${p.id}`} data-palette-item data-keywords={`${p.data.tags.join(' ')} ${p.data.stack.join(' ')} ${p.data.category}`}>
+              <span class="palette-icon mono" style={`--h:${p.data.hue}`}>
+                0{p.data.order}
+              </span>
+              <span class="palette-text">
+                <strong>{p.data.shortTitle}</strong>
+                <small>{p.data.category}</small>
+              </span>
+              <span class="palette-arrow">→</span>
+            </a>
+          ))
+        }
+      </section>
+      <section data-palette-group>
+        <p class="palette-group mono">Quick actions</p>
+        {
+          actions.map((i) => (
+            <a href={i.href} data-palette-item data-keywords={i.keywords} {...(i.external ? { target: '_blank', rel: 'noreferrer' } : {})}>
+              <span class="palette-icon palette-icon--action mono">{i.icon}</span>
+              <span class="palette-text">
+                <strong>{i.title}</strong>
+                <small>{i.hint}</small>
+              </span>
+              <span class="palette-arrow">↗</span>
+            </a>
+          ))
+        }
+      </section>
+      <p class="palette-empty" data-palette-empty hidden>No results. Try “vision”, “rag” or “cv”.</p>
+    </div>
+    <div class="palette-foot mono">
+      <span><kbd>↑</kbd><kbd>↓</kbd> navigate</span>
+      <span><kbd>↵</kbd> open</span>
+      <span class="palette-brand">fv<span class="dot">.</span></span>
+    </div>
+  </div>
+</dialog>
+
+<style>
+  .palette {
+    width: min(640px, calc(100vw - 24px));
+    max-height: min(620px, calc(100svh - 48px));
+    margin: 12vh auto auto;
+    padding: 0;
+    overflow: visible;
+    border: 0;
+    background: transparent;
+    color: var(--ink);
+  }
+  .palette::backdrop {
+    background: rgba(2, 3, 8, 0.6);
+    backdrop-filter: blur(8px);
+  }
+  .palette[open] .palette-panel {
+    animation: pal-in 0.35s var(--ease);
+  }
+  .palette[open]::backdrop {
+    animation: fade-in 0.3s ease;
+  }
+  .palette.is-closing .palette-panel {
+    animation: pal-out 0.18s ease forwards;
+  }
+  @keyframes pal-in {
+    from {
+      opacity: 0;
+      transform: translateY(-12px) scale(0.97);
+    }
+  }
+  @keyframes pal-out {
+    to {
+      opacity: 0;
+      transform: scale(0.97);
+    }
+  }
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+  .palette-panel {
+    display: flex;
+    flex-direction: column;
+    max-height: inherit;
+    overflow: hidden;
+    border: 1px solid var(--line-2);
+    border-radius: 20px;
+    background: rgba(10, 14, 26, 0.92);
+    backdrop-filter: blur(24px);
+    box-shadow:
+      0 40px 120px rgba(0, 0, 0, 0.6),
+      0 0 0 1px rgba(255, 255, 255, 0.03) inset;
+  }
+  .palette-search {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    padding: 1.05rem 1.2rem;
+    border-bottom: 1px solid var(--line);
+    color: var(--accent-2);
+  }
+  .palette-search input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: var(--ink);
+    font: inherit;
+    font-size: 1.05rem;
+  }
+  .palette-search input::placeholder {
+    color: var(--muted);
+  }
+  .palette-search input::-webkit-search-cancel-button {
+    display: none;
+  }
+  kbd {
+    padding: 0.15rem 0.45rem;
+    border: 1px solid var(--line-2);
+    border-radius: 6px;
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+  }
+  .palette-results {
+    flex: 1;
+    padding: 0.5rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .palette-group {
+    padding: 0.8rem 0.75rem 0.4rem;
+    color: var(--muted);
+    font-size: 0.625rem;
+  }
+  [data-palette-item] {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    padding: 0.65rem 0.75rem;
+    border-radius: 12px;
+    transition: background-color 0.2s;
+  }
+  [data-palette-item].is-active {
+    background: rgba(139, 156, 255, 0.13);
+  }
+  .palette-icon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: hsl(var(--h, 232) 80% 70% / 0.08);
+    color: hsl(var(--h, 232) 90% 78%);
+    font-size: 0.6875rem;
+    letter-spacing: 0;
+  }
+  .palette-icon--action {
+    color: var(--ink-2);
+  }
+  .palette-text {
+    display: grid;
+    flex: 1;
+    min-width: 0;
+    line-height: 1.3;
+  }
+  .palette-text strong {
+    font-weight: 550;
+  }
+  .palette-text small {
+    overflow: hidden;
+    color: var(--muted);
+    font-size: 0.8125rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .palette-arrow {
+    color: var(--muted);
+    opacity: 0;
+    transform: translateX(-6px);
+    transition:
+      opacity 0.2s,
+      transform 0.3s var(--ease);
+  }
+  .is-active .palette-arrow {
+    opacity: 1;
+    transform: none;
+    color: var(--accent-2);
+  }
+  .palette-empty {
+    padding: 2rem 1rem;
+    color: var(--muted);
+    text-align: center;
+  }
+  .palette-foot {
+    display: flex;
+    gap: 1.25rem;
+    padding: 0.8rem 1.2rem;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 0.625rem;
+  }
+  .palette-foot kbd {
+    margin-right: 0.25rem;
+  }
+  .palette-brand {
+    margin-left: auto;
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 0.9rem;
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    text-transform: none;
+  }
+</style>

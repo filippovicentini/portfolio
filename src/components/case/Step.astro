@@ -1,0 +1,49 @@
+---
+interface Props {
+  title: string;
+}
+const { title } = Astro.props;
+---
+
+<li class="step" data-spotlight>
+  <h3>{title}</h3>
+  <p><slot /></p>
+</li>
+
+<style>
+  .step {
+    --mx: 50%;
+    --my: 50%;
+    position: relative;
+    padding: 1.5rem 1.5rem 1.5rem 4.25rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background:
+      radial-gradient(260px circle at var(--mx) var(--my), hsl(var(--h, 232) 80% 65% / 0.1), transparent 70%),
+      var(--surface);
+    counter-increment: step;
+    transition: border-color 0.4s;
+  }
+  .step:hover {
+    border-color: var(--line-2);
+  }
+  .step::before {
+    position: absolute;
+    top: 1.5rem;
+    left: 1.5rem;
+    content: counter(step, decimal-leading-zero);
+    color: hsl(var(--h, 232) 90% 75%);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+  }
+  .step h3 {
+    font-size: 1.15rem;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+  }
+  .step p {
+    margin-top: 0.5rem;
+    color: var(--ink-2);
+    font-size: var(--fs-sm);
+  }
+</style>

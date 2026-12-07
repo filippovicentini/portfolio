@@ -1,0 +1,49 @@
+---
+order: 5
+title: Amazon Sales Analysis
+shortTitle: Amazon Sales Analysis
+cardTitle: Amazon Sales Analysis
+category: Data Analysis / E-commerce
+context: University
+summary: Exploratory analysis of Amazon India sales data, predictive analysis of rejected orders, and interactive visualization of insights.
+lead: An end-to-end data analysis project on Amazon India sales, combining data cleaning, exploratory visualization, order-cancellation modeling, and an interactive Streamlit presentation.
+description: An end-to-end data analysis project on Amazon India sales with data cleaning, exploratory visualization, order-cancellation modeling and a Streamlit app.
+meta:
+  context: Personal / academic data project · Amazon India sales
+  role: Cleaning · EDA · Visualization · Classification · App
+  output: Interactive analysis and cancellation prediction
+tags: [Pandas, Python, Streamlit]
+stack: [Python, Pandas, Scikit-learn, Streamlit, Logistic Regression, Random Forest]
+github: https://github.com/filippovicentini/AmazonSales
+hue: 32
+side:
+  - label: Project focus
+    body: Connecting descriptive analytics and predictive modeling in the same project, then presenting the results through an interactive interface.
+---
+import Steps from '../../components/case/Steps.astro';
+import Step from '../../components/case/Step.astro';
+import Callout from '../../components/case/Callout.astro';
+
+## The dataset
+
+The project uses the Amazon Sales Report dataset from Kaggle, containing sales information from **Amazon India between April and June 2022**.
+
+The goal was broader than creating charts: first make the dataset analysis-ready, then explore commercial patterns, and finally investigate whether an order rejection/cancellation event could be predicted.
+
+## Data preparation
+
+- Removed columns with little analytical value or effectively constant information.
+- Handled missing values in fields such as courier status, promotion identifiers, amount, and shipping information.
+- Renamed and transformed variables to make the dataset easier to analyze, including customer type and order amount.
+- Created a month variable for aggregation and ordered product sizes for more meaningful analysis.
+
+## Analysis and modeling
+
+<Steps>
+  <Step title="Explore commercial behavior">Build visual analyses around net revenue, average monthly order amount, top products, sales by product size, sales over time, and category-level order trends.</Step>
+  <Step title="Predict rejected orders">Frame order rejection as a classification problem and compare Logistic Regression with Random Forest.</Step>
+  <Step title="Understand the drivers">Use the classification workflow not only to predict the event, but also to investigate which features contribute most to the outcome.</Step>
+  <Step title="Present the work interactively">Package the analysis into a Streamlit presentation so users can explore results without opening notebooks directly.</Step>
+</Steps>
+
+<Callout>The project combines three skills that are often separated in coursework: preparing messy business data, extracting readable insights, and building a predictive model around a concrete event.</Callout>

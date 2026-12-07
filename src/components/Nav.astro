@@ -1,0 +1,373 @@
+---
+import Icon from './Icon.astro';
+import { profile } from '../data/site';
+
+interface Props {
+  /** On case-study pages the section links point back to the homepage. */
+  home?: boolean;
+}
+const { home = true } = Astro.props;
+const base = home ? '' : '/';
+
+const items = [
+  { id: 'work', label: 'Work' },
+  { id: 'experience', label: 'Experience' },
+  { id: 'skills', label: 'Skills' },
+  { id: 'education', label: 'Education' },
+  { id: 'contact', label: 'Contact' },
+];
+---
+
+<header class="nav" data-nav>
+  <div class="nav-inner container">
+    <a class="brand" href={home ? '#top' : '/'} aria-label="Filippo Vicentini — home" data-magnetic="0.3">
+      <span class="brand-mark">fv<span class="dot">.</span></span>
+      <span class="brand-status mono"><i aria-hidden="true"></i>Verona, IT · <time data-clock>--:--</time></span>
+    </a>
+
+    <nav class="nav-links" aria-label="Main">
+      {
+        items.map((item, i) => (
+          <a href={`${base}#${item.id}`} data-nav-link={item.id}>
+            <span class="mono nav-index">0{i + 1}</span>
+            <span class="nav-label" data-text={item.label}>
+              {item.label}
+            </span>
+          </a>
+        ))
+      }
+    </nav>
+
+    <div class="nav-actions">
+      <button class="nav-k" type="button" data-palette-open aria-label="Open command palette">
+        <kbd data-mod-key>⌘</kbd><kbd>K</kbd>
+      </button>
+      <a class="btn nav-cta" href={`mailto:${profile.email}`} data-magnetic="0.25">
+        Let's talk <Icon name="arrow-up-right" size={16} />
+      </a>
+      <button class="nav-burger" type="button" aria-expanded="false" aria-controls="mobile-menu" data-menu-toggle>
+        <span class="sr-only">Menu</span>
+        <i></i><i></i>
+      </button>
+    </div>
+  </div>
+  <div class="nav-progress" aria-hidden="true"><span data-progress></span></div>
+</header>
+
+<div class="menu" id="mobile-menu" data-menu hidden>
+  <nav class="menu-links container" aria-label="Mobile">
+    {
+      items.map((item, i) => (
+        <a href={`${base}#${item.id}`} style={`--i:${i}`}>
+          <span class="mono">0{i + 1}</span>
+          {item.label}
+        </a>
+      ))
+    }
+  </nav>
+  <div class="menu-foot container mono">
+    <a href={`mailto:${profile.email}`}>{profile.email}</a>
+    <button type="button" data-palette-open>Search ⌘K</button>
+  </div>
+</div>
+
+<script>
+  const toggle = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
+  const menu = document.querySelector<HTMLElement>('[data-menu]');
+  const nav = document.querySelector<HTMLElement>('[data-nav]');
+  if (toggle && menu && nav) {
+    const set = (open: boolean) => {
+      toggle.setAttribute('aria-expanded', String(open));
+      nav.classList.toggle('is-open', open);
+      document.documentElement.classList.toggle('menu-open', open);
+      if (open) {
+        menu.hidden = false;
+        requestAnimationFrame(() => menu.classList.add('is-open'));
+        window.__lenis?.stop();
+      } else {
+        menu.classList.remove('is-open');
+        window.__lenis?.start();
+        setTimeout(() => {
+          if (!menu.classList.contains('is-open')) menu.hidden = true;
+        }, 700);
+      }
+    };
+    toggle.addEventListener('click', () => set(toggle.getAttribute('aria-expanded') !== 'true'));
+    menu.querySelectorAll('a, button').forEach((a) => a.addEventListener('click', () => set(false)));
+    document.addEventListener('keydown', (e) => e.key === 'Escape' && set(false));
+  }
+
+  // Live local time in Italy
+  const clocks = document.querySelectorAll<HTMLElement>('[data-clock]');
+  const fmt = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Rome' });
+  const tick = () => clocks.forEach((c) => (c.textContent = fmt.format(new Date())));
+  tick();
+  setInterval(tick, 15000);
+</script>
+
+<style>
+  .nav {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 80;
+    height: var(--nav-h);
+    transition:
+      transform 0.6s var(--ease),
+      background-color 0.4s,
+      border-color 0.4s;
+    border-bottom: 1px solid transparent;
+  }
+  .nav.is-scrolled {
+    background: rgba(4, 6, 12, 0.55);
+    border-color: var(--line);
+    backdrop-filter: blur(18px) saturate(1.4);
+    -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  }
+  .nav.is-hidden {
+    transform: translateY(-100%);
+  }
+  .nav-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 100%;
+    gap: 1.5rem;
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 1rem;
+  }
+  .brand-mark {
+    font-size: 1.6rem;
+    font-weight: 700;
+    letter-spacing: -0.06em;
+  }
+  .brand-status {
+    display: none;
+    align-items: center;
+    gap: 0.55rem;
+    color: var(--muted);
+    font-size: 0.6875rem;
+  }
+  .brand-status i {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #4ade80;
+    box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.6);
+    animation: ping 2.2s infinite;
+  }
+  @keyframes ping {
+    70% {
+      box-shadow: 0 0 0 9px rgba(74, 222, 128, 0);
+    }
+    100% {
+      box-shadow: 0 0 0 0 rgba(74, 222, 128, 0);
+    }
+  }
+
+  .nav-links {
+    display: none;
+    gap: 0.35rem;
+    padding: 0.35rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: rgba(10, 14, 26, 0.5);
+    backdrop-filter: blur(14px);
+  }
+  .nav-links a {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.5rem 0.95rem;
+    border-radius: 999px;
+    color: var(--ink-2);
+    font-size: 0.875rem;
+    transition:
+      color 0.3s,
+      background-color 0.3s;
+  }
+  .nav-index {
+    font-size: 0.625rem;
+    color: var(--muted);
+  }
+  .nav-label {
+    position: relative;
+    display: inline-block;
+    overflow: hidden;
+    vertical-align: top;
+  }
+  /* Rolling text on hover */
+  .nav-label::after {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    content: attr(data-text);
+    color: var(--ink);
+  }
+  .nav-label,
+  .nav-label::after {
+    transition: transform 0.45s var(--ease);
+  }
+  .nav-links a:hover .nav-label {
+    transform: translateY(-100%);
+  }
+  .nav-links a.is-active {
+    background: rgba(139, 156, 255, 0.14);
+    color: var(--ink);
+  }
+  .nav-links a.is-active .nav-index {
+    color: var(--accent-2);
+  }
+
+  .nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  .nav-k {
+    display: none;
+    gap: 0.25rem;
+    padding: 0.55rem 0.65rem;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    color: var(--muted);
+    transition:
+      border-color 0.3s,
+      color 0.3s;
+  }
+  .nav-k:hover {
+    border-color: var(--line-2);
+    color: var(--ink);
+  }
+  kbd {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+  }
+  .nav-cta {
+    display: none;
+    height: 44px;
+    padding-inline: 1.15rem;
+    font-size: 0.875rem;
+  }
+
+  .nav-burger {
+    position: relative;
+    width: 46px;
+    height: 46px;
+    border: 1px solid var(--line-2);
+    border-radius: 50%;
+    background: rgba(10, 14, 26, 0.6);
+    backdrop-filter: blur(12px);
+  }
+  .nav-burger i {
+    position: absolute;
+    left: 14px;
+    right: 14px;
+    height: 1.5px;
+    background: var(--ink);
+    transition: transform 0.5s var(--ease);
+  }
+  .nav-burger i:first-of-type {
+    top: 19px;
+  }
+  .nav-burger i:last-of-type {
+    top: 25px;
+  }
+  .nav.is-open .nav-burger i:first-of-type {
+    transform: translateY(3px) rotate(45deg);
+  }
+  .nav.is-open .nav-burger i:last-of-type {
+    transform: translateY(-3px) rotate(-45deg);
+  }
+
+  .nav-progress {
+    position: absolute;
+    inset: auto 0 -1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .nav-progress span {
+    display: block;
+    height: 100%;
+    background: var(--grad);
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+
+  @media (min-width: 640px) {
+    .brand-status {
+      display: inline-flex;
+    }
+  }
+  @media (min-width: 1080px) {
+    .nav-links,
+    .nav-k,
+    .nav-cta {
+      display: inline-flex;
+    }
+    .nav-burger {
+      display: none;
+    }
+  }
+
+  /* Fullscreen mobile menu */
+  .menu {
+    position: fixed;
+    inset: 0;
+    z-index: 70;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding-top: calc(var(--nav-h) + 3rem);
+    padding-bottom: 2rem;
+    background: rgba(4, 6, 12, 0.94);
+    backdrop-filter: blur(24px);
+    clip-path: circle(0% at calc(100% - 46px) 38px);
+    transition: clip-path 0.7s var(--ease);
+  }
+  .menu.is-open {
+    clip-path: circle(150% at calc(100% - 46px) 38px);
+  }
+  .menu-links {
+    display: grid;
+    gap: 0.25rem;
+  }
+  .menu-links a {
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+    font-size: clamp(2.6rem, 11vw, 4.5rem);
+    font-weight: 600;
+    letter-spacing: -0.05em;
+    line-height: 1.1;
+    opacity: 0;
+    transform: translateY(40px);
+    transition:
+      opacity 0.6s var(--ease),
+      transform 0.8s var(--ease);
+    transition-delay: calc(0.12s + var(--i) * 0.06s);
+  }
+  .menu-links a .mono {
+    color: var(--accent-2);
+  }
+  .menu.is-open .menu-links a {
+    opacity: 1;
+    transform: none;
+  }
+  .menu-foot {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    color: var(--muted);
+  }
+  .menu-foot button {
+    font-family: var(--font-mono);
+    font-size: inherit;
+    letter-spacing: inherit;
+    text-transform: inherit;
+  }
+</style>

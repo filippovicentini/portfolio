@@ -1,0 +1,71 @@
+---
+interface Item {
+  label: string;
+  value: number;
+  decimals?: number;
+  suffix?: string;
+}
+interface Props {
+  items: Item[];
+  note?: string;
+}
+const { items, note } = Astro.props;
+---
+
+<div class="metrics-wrap">
+  <ul class="metrics" data-reveal-stagger>
+    {
+      items.map((m) => (
+        <li>
+          <span class="mono">{m.label}</span>
+          <strong data-count={m.value} data-decimals={m.decimals ?? 0} data-suffix={m.suffix ?? ''}>
+            {m.value.toFixed(m.decimals ?? 0)}
+            {m.suffix}
+          </strong>
+        </li>
+      ))
+    }
+  </ul>
+  {note && <p class="metrics-note">{note}</p>}
+</div>
+
+<style>
+  .metrics-wrap {
+    margin-top: 1.75rem;
+  }
+  .metrics {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.75rem;
+  }
+  @media (min-width: 720px) {
+    .metrics {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+  .metrics li {
+    display: grid;
+    gap: 0.75rem;
+    padding: 1.35rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: linear-gradient(180deg, hsl(var(--h, 232) 80% 65% / 0.08), transparent), var(--surface);
+  }
+  .metrics .mono {
+    color: var(--muted);
+    font-size: 0.625rem;
+  }
+  .metrics strong {
+    color: hsl(var(--h, 232) 90% 80%);
+    font-size: clamp(1.8rem, 1.3rem + 1.6vw, 2.6rem);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.045em;
+    line-height: 1;
+  }
+  .metrics-note {
+    margin-top: 1rem;
+    color: var(--muted) !important;
+    font-size: var(--fs-sm) !important;
+  }
+</style>

@@ -1,0 +1,236 @@
+---
+import Icon from './Icon.astro';
+import { profile, links, marquee } from '../data/site';
+
+const year = new Date().getFullYear();
+const cards = [
+  { href: links.linkedin, label: 'LinkedIn', value: profile.name, icon: 'linkedin' as const, external: true },
+  { href: `mailto:${profile.email}`, label: 'Email', value: profile.email, icon: 'mail' as const, external: false },
+  { href: links.github, label: 'GitHub', value: links.githubHandle, icon: 'github' as const, external: true },
+];
+---
+
+<footer class="contact" id="contact">
+  <div class="contact-glow" aria-hidden="true"></div>
+  <div class="container">
+    <p class="eyebrow mono" data-reveal>Contact</p>
+    <h2 class="contact-title" data-split="chars">
+      Let's build<br /><span class="gradient-text">something real.</span>
+    </h2>
+
+    <div class="contact-row">
+      <p class="contact-lead" data-reveal>
+        Open to conversations about applied AI, computer vision and machine learning in production. The fastest way to reach me is email.
+      </p>
+      <a class="contact-orb" href={`mailto:${profile.email}`} data-magnetic="0.45" data-cursor="Write" data-reveal>
+        <span>Get in<br />touch</span>
+        <Icon name="arrow-up-right" size={28} />
+      </a>
+    </div>
+
+    <ul class="contact-cards" data-reveal-stagger>
+      {
+        cards.map((c) => (
+          <li>
+            <a
+              class="contact-card"
+              href={c.href}
+              data-spotlight
+              {...(c.external ? { target: '_blank', rel: 'noreferrer' } : {})}
+            >
+              <Icon name={c.icon} size={22} />
+              <span class="contact-card-text">
+                <span class="mono">{c.label}</span>
+                <strong>{c.value}</strong>
+              </span>
+              <Icon name="arrow-up-right" size={18} class="contact-card-arrow" />
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+
+    <div class="footer-bottom mono">
+      <span>© {year} {profile.name}</span>
+      <span class="footer-tags">{marquee.slice(0, 3).join(' · ')}</span>
+      <span>Italy · <time data-clock>--:--</time></span>
+    </div>
+  </div>
+  <p class="footer-giant" aria-hidden="true">Vicentini</p>
+</footer>
+
+<style>
+  .contact {
+    position: relative;
+    overflow: clip;
+    padding-top: var(--section);
+    border-top: 1px solid var(--line);
+    background:
+      radial-gradient(60% 50% at 50% 0%, rgba(139, 156, 255, 0.12), transparent 70%),
+      var(--bg);
+  }
+  .contact-glow {
+    position: absolute;
+    top: -30%;
+    left: 50%;
+    width: 80vmax;
+    height: 80vmax;
+    border-radius: 50%;
+    background: conic-gradient(from 0deg, rgba(139, 156, 255, 0.18), rgba(94, 224, 255, 0.08), rgba(201, 168, 255, 0.15), rgba(139, 156, 255, 0.18));
+    filter: blur(80px);
+    transform: translateX(-50%);
+    animation: spin 26s linear infinite;
+    opacity: 0.6;
+    pointer-events: none;
+  }
+  @keyframes spin {
+    to {
+      transform: translateX(-50%) rotate(1turn);
+    }
+  }
+  .container {
+    position: relative;
+  }
+  .contact-title {
+    margin-top: 1.5rem;
+    font-size: clamp(3rem, 1rem + 8.5vw, 10rem);
+    letter-spacing: -0.06em;
+    line-height: 0.92;
+  }
+  .contact-row {
+    display: grid;
+    gap: 2.5rem;
+    align-items: center;
+    margin-block: clamp(3rem, 2rem + 4vw, 5.5rem);
+  }
+  .contact-lead {
+    max-width: 38ch;
+    color: var(--ink-2);
+    font-size: var(--fs-lg);
+  }
+  .contact-orb {
+    display: grid;
+    place-items: center;
+    align-content: center;
+    gap: 0.6rem;
+    width: clamp(150px, 18vw, 210px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--grad);
+    color: var(--accent-ink);
+    font-size: 1.15rem;
+    font-weight: 600;
+    line-height: 1.1;
+    text-align: center;
+    box-shadow: 0 30px 90px -20px rgba(94, 224, 255, 0.45);
+    transition: box-shadow 0.4s;
+  }
+  .contact-orb:hover {
+    box-shadow: 0 30px 120px -10px rgba(94, 224, 255, 0.7);
+  }
+  @media (min-width: 800px) {
+    .contact-row {
+      grid-template-columns: 1fr auto;
+    }
+  }
+
+  .contact-cards {
+    display: grid;
+    gap: 0.75rem;
+  }
+  @media (min-width: 900px) {
+    .contact-cards {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+  .contact-card {
+    --mx: 50%;
+    --my: 50%;
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.4rem 1.5rem;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+    transition:
+      border-color 0.4s,
+      transform 0.5s var(--ease);
+  }
+  .contact-card::before {
+    position: absolute;
+    inset: 0;
+    content: '';
+    background: radial-gradient(260px circle at var(--mx) var(--my), rgba(139, 156, 255, 0.18), transparent 70%);
+    opacity: 0;
+    transition: opacity 0.4s;
+  }
+  .contact-card:hover {
+    border-color: var(--line-2);
+    transform: translateY(-3px);
+  }
+  .contact-card:hover::before {
+    opacity: 1;
+  }
+  .contact-card-text {
+    display: grid;
+    min-width: 0;
+    flex: 1;
+  }
+  .contact-card-text .mono {
+    color: var(--muted);
+    font-size: 0.6875rem;
+  }
+  .contact-card-text strong {
+    overflow: hidden;
+    font-weight: 550;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .contact-card :global(.contact-card-arrow) {
+    color: var(--muted);
+    transition:
+      transform 0.5s var(--ease),
+      color 0.3s;
+  }
+  .contact-card:hover :global(.contact-card-arrow) {
+    color: var(--accent-2);
+    transform: translate(3px, -3px);
+  }
+
+  .footer-bottom {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: clamp(4rem, 3rem + 4vw, 7rem);
+    padding-block: 1.75rem;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+  }
+  .footer-tags {
+    display: none;
+  }
+  @media (min-width: 800px) {
+    .footer-tags {
+      display: inline;
+    }
+  }
+  .footer-giant {
+    margin-top: -0.15em;
+    margin-bottom: -0.22em;
+    background: linear-gradient(180deg, rgba(150, 168, 220, 0.16), transparent 80%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    font-size: clamp(4rem, 20.5vw, 25rem);
+    font-weight: 700;
+    letter-spacing: -0.07em;
+    line-height: 1;
+    text-align: center;
+    white-space: nowrap;
+    user-select: none;
+  }
+</style>

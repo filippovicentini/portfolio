@@ -1,0 +1,104 @@
+---
+order: 3
+featured: true
+title: Machine Learning for Rain Prediction
+shortTitle: Rain Prediction
+cardTitle: Rain prediction under class imbalance.
+category: Classification / Weather
+context: University
+origin: Machine Learning course · University of Verona
+summary: A comparative classification study focused on model choice, resampling strategies, and the precision–recall trade-off for next-day rain prediction.
+lead: A classification project for predicting next-day rain, with a focus on model comparison, imbalanced data, resampling strategies, and the precision–recall trade-off.
+description: A classification project predicting next-day rain on the weatherAUS dataset, comparing neural networks and XGBoost under SMOTE and under-sampling.
+meta:
+  context: Machine Learning course · University of Verona
+  role: EDA · Preprocessing · Classification · Model comparison
+  output: Comparative evaluation of models and sampling strategies
+signal: ROC AUC 0.957
+cover: ../../assets/images/rain/rain-evaluation-panel.png
+coverAlt: ROC curve, precision recall curve, confusion matrix and residual distribution for rain prediction
+tags: [Scikit-learn, XGBoost, Neural Networks, SMOTE]
+stack: [Python, Scikit-learn, XGBoost, Neural Networks, SMOTE]
+github: https://github.com/filippovicentini/machine_learning_UNIVR
+hue: 200
+side:
+  - label: Best overall setup
+    body: 'Neural Network without resampling: strongest overall balance across accuracy, precision, F1-score, PR AUC, and ROC AUC.'
+  - label: Best recall
+    body: XGBoost with under-sampling reached recall = 0.873, highlighting the trade-off between detecting more rainy days and maintaining precision.
+---
+import Figure from '../../components/case/Figure.astro';
+import Metrics from '../../components/case/Metrics.astro';
+import Steps from '../../components/case/Steps.astro';
+import Step from '../../components/case/Step.astro';
+import Callout from '../../components/case/Callout.astro';
+import best from '../../assets/images/rain/rain-best-metrics.png';
+import panel from '../../assets/images/rain/rain-evaluation-panel.png';
+import sampling from '../../assets/images/rain/rain-sampling-comparison.png';
+
+## Overview
+
+The goal of the project was to predict whether it would **rain the following day** from historical weather observations in the public `weatherAUS` dataset. Because rainy days represent the minority class, the project was not simply about maximizing accuracy: the evaluation had to account for the trade-off between correctly identifying rain and avoiding unnecessary false alarms.
+
+I compared different model families and sampling strategies, including the original class distribution, **SMOTE**, and **under-sampling**, and evaluated the full pipelines using metrics better suited to imbalanced classification.
+
+## Approach
+
+<Steps>
+  <Step title="Prepare the weather data">Explore the dataset, clean and preprocess the variables, and create a consistent training pipeline for comparing multiple classifiers.</Step>
+  <Step title="Handle class imbalance explicitly">Compare the original data distribution with SMOTE and under-sampling to understand how each strategy changes the model's behavior on the minority rain class.</Step>
+  <Step title="Compare model families">Evaluate neural-network and boosting-based approaches rather than assuming that one algorithm or one sampling strategy would dominate across every metric.</Step>
+  <Step title="Evaluate beyond accuracy">Use precision, recall, F1-score, ROC AUC, and PR AUC to judge the quality of the classifier from different perspectives.</Step>
+</Steps>
+
+## Best overall results
+
+The **Neural Network without resampling** achieved the strongest overall performance across most of the comparison metrics.
+
+<Metrics
+  items={[
+    { label: 'Accuracy', value: 0.912, decimals: 3 },
+    { label: 'F1-score', value: 0.789, decimals: 3 },
+    { label: 'PR AUC', value: 0.888, decimals: 3 },
+    { label: 'ROC AUC', value: 0.957, decimals: 3 },
+  ]}
+  note="The same configuration also reached precision = 0.839. The highest recall, 0.873, was instead obtained by XGBoost with under-sampling."
+/>
+
+<Figure
+  src={best}
+  alt="Table summarizing the best rain prediction metrics and the model or sampling method achieving each value."
+  title="Best metric by configuration."
+  caption="The neural network without resampling leads most overall metrics, while XGBoost with under-sampling reaches the highest recall."
+  compact
+/>
+
+## Model evaluation
+
+The diagnostic plots provide a more complete picture than a single score. The ROC curve shows strong discrimination between the two classes, while the precision–recall curve is particularly useful because the positive rain class is imbalanced. The confusion matrix makes the trade-off between false positives and false negatives directly visible.
+
+<Figure
+  src={panel}
+  alt="Rain prediction evaluation panel with ROC curve, precision-recall curve, confusion matrix, and residual distribution."
+  title="Classification diagnostics."
+  caption="ROC and precision–recall curves, confusion matrix, and error distribution provide complementary views of model performance rather than relying on accuracy alone."
+/>
+
+## What resampling changes
+
+The sampling experiment shows why class balancing is not automatically an improvement. Under-sampling increases recall substantially, which is useful when missing a rainy day is especially costly, but it also reduces precision and overall accuracy. SMOTE sits between the original distribution and under-sampling on several metrics.
+
+<Figure
+  src={sampling}
+  alt="Bar chart comparing accuracy, recall, precision, F1-score, and PR AUC for original data, SMOTE, and under-sampling."
+  title="Sampling-strategy comparison."
+  caption="Rebalancing improves sensitivity to the minority class, but the gain in recall comes with a measurable cost in precision and overall performance."
+/>
+
+## Final conclusion
+
+The experiments show that there is **no universally best sampling strategy**: the right choice depends on what type of error matters most. In this project, the **Neural Network trained on the original, non-resampled dataset** produced the best overall balance, achieving the top accuracy, F1-score, precision, PR AUC, and ROC AUC among the tested configurations.
+
+However, **XGBoost with under-sampling** achieved the highest recall. This makes it a meaningful alternative when the priority is to identify as many rainy days as possible, even at the cost of more false positives.
+
+<Callout>The main takeaway is that handling imbalance is not simply about forcing the classes to be balanced. Resampling changes the classifier's decision trade-off, so model selection should be driven by the metric that best represents the real objective of the prediction problem.</Callout>

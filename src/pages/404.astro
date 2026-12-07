@@ -1,0 +1,41 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+---
+
+<Base title="Page not found">
+  <section class="nf container">
+    <p class="mono eyebrow" data-reveal>Error 404 · prediction failed</p>
+    <h1 data-split="chars" data-split-now>Out of<br /><span class="gradient-text">distribution.</span></h1>
+    <p class="nf-lead" data-reveal>This page isn't in the training set. Let's get you back to something the model has seen.</p>
+    <div class="nf-actions" data-reveal>
+      <a class="btn" href="/" data-magnetic="0.3">Back home <Icon name="arrow-right" size={17} /></a>
+      <a class="btn btn--ghost" href="/#work" data-magnetic="0.3">See projects</a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .nf {
+    display: grid;
+    align-content: center;
+    gap: 2rem;
+    min-height: 90svh;
+    padding-top: var(--nav-h);
+  }
+  h1 {
+    font-size: clamp(3.2rem, 1rem + 9vw, 10rem);
+    letter-spacing: -0.06em;
+    line-height: 0.9;
+  }
+  .nf-lead {
+    max-width: 40ch;
+    color: var(--ink-2);
+    font-size: var(--fs-lg);
+  }
+  .nf-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+</style>

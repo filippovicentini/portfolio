@@ -1,0 +1,105 @@
+---
+order: 2
+featured: true
+title: Object Detection in Industrial Technical Drawings
+shortTitle: Technical Drawing Detection
+cardTitle: Object detection in industrial technical drawings.
+category: Computer Vision / Industry
+context: Work
+origin: Manni Sipre · Work project
+summary: A YOLO-based workflow that turns technical drawings into machine-readable information by detecting production-relevant geometric features.
+lead: A YOLO-based computer vision project for turning technical drawings into machine-readable production information by detecting holes, slots, and inclined cuts.
+description: A YOLO-based computer vision project that detects holes, slots and inclined cuts in industrial technical drawings to extract machine-readable production information.
+meta:
+  context: Manni Sipre · Work project
+  role: Computer vision · Object detection · Industrial problem framing · GPU Training
+  output: Automatic extraction of geometric features from technical drawings
+signal: Holes · Slots · Inclined cuts
+cover: ../../assets/images/yolo/yolo-holes-slots-anonymized.png
+coverAlt: Anonymized industrial technical drawing with YOLO detections for holes and slots
+tags: [YOLO, Computer Vision, Python, Object Detection, GPU Training]
+stack: [Python, YOLO, Computer Vision, Object Detection, Model Evaluation]
+privateCode: true
+hue: 160
+side:
+  - label: Project focus
+    body: Using computer vision to extract geometric information from technical drawings and reduce repetitive manual interpretation in an industrial context.
+  - label: Confidentiality note
+    body: Because this was developed in a company environment, the examples shown here are intentionally anonymized. Proprietary code, raw datasets, customer references, and internal implementation details are not published.
+---
+import Figure from '../../components/case/Figure.astro';
+import Steps from '../../components/case/Steps.astro';
+import Step from '../../components/case/Step.astro';
+import Callout from '../../components/case/Callout.astro';
+import holes from '../../assets/images/yolo/yolo-holes-slots-anonymized.png';
+import inclined from '../../assets/images/yolo/yolo-inclined-cut-anonymized.png';
+import confusion from '../../assets/images/yolo/yolo-confusion-matrix.png';
+import training from '../../assets/images/yolo/yolo-training-metrics.png';
+
+## Overview
+
+Industrial technical drawings contain a large amount of production-relevant information, but extracting that information manually is repetitive, time-consuming, and difficult to scale. In this project, I used a **YOLO-based object detection workflow** to automatically identify key geometric elements directly from drawings.
+
+The goal was to detect **holes** and **slots**, and also support the interpretation of an **inclined cut** configuration. The final objective was not just model accuracy, but producing structured information that could be useful in downstream industrial workflows.
+
+The YOLO training process was carried out on an **NVIDIA GeForce RTX 5070 Ti GPU**, providing the compute required for iterative model training and evaluation.
+
+## The problem
+
+Technical drawings are rich in symbolic and geometric information, but the same richness also makes them difficult to process automatically. In a production setting, operators often need to inspect drawings repeatedly to identify specific features that affect cutting, drilling, and subsequent manufacturing decisions.
+
+I framed this challenge as a computer vision problem: instead of reading the drawing manually, the model learns to recognize visual patterns corresponding to relevant manufacturing features.
+
+## What the model detects
+
+- **Holes** in the drawing, localized through object detection bounding boxes.
+- **Slots** (asole), also detected directly from the technical representation.
+- **Inclined cuts**, interpreted from the visual geometry of the drawing.
+- Feature positions that can be translated into structured information for downstream use.
+
+## Detection examples
+
+The examples below show anonymized drawing excerpts used to illustrate how the model identifies relevant geometric elements. Any confidential metadata, title blocks, client references, or internal codes have been intentionally removed or obscured.
+
+<div class="figure-pair">
+<Figure
+  src={holes}
+  alt="Anonymized industrial technical drawing with YOLO detections highlighting holes in red and slots in green."
+  title="Detection of holes and slots."
+  caption="The model detects recurrent geometric features directly on the drawing, highlighting holes in red and slots in green."
+/>
+<Figure
+  src={inclined}
+  alt="Anonymized industrial technical drawing with YOLO detection highlighting an inclined cut area in blue."
+  title="Inclined cut interpretation."
+  caption="Beyond simple localization, the workflow also supports the recognition of the inclined cut region represented in the drawing."
+/>
+</div>
+
+## Training and evaluation
+
+I evaluated the model both qualitatively, through detection examples on drawings, and quantitatively, through training metrics and a normalized confusion matrix. This helped verify that the detector was learning the right classes while maintaining strong precision and recall.
+
+<Figure
+  src={confusion}
+  alt="Normalized confusion matrix for YOLO classification with classes foro, asola, and background."
+  title="Normalized confusion matrix."
+  caption="The class-level results show strong separation between foro (hole), asola (slot), and background, with only limited confusion."
+/>
+
+<Figure
+  src={training}
+  alt="YOLO training metrics including losses, precision, recall, mAP50 and mAP50-95 over training epochs."
+  title="Training dynamics and validation performance."
+  caption="The learning curves indicate stable convergence and strong end-of-training precision, recall, and detection quality."
+/>
+
+## Impact on the workflow
+
+<Steps>
+  <Step title="Reduced manual interpretation">Instead of visually checking each drawing element by hand, the detector provides an automatic first pass over the features that matter most.</Step>
+  <Step title="Structured geometric extraction">The output can be converted into structured information, making technical drawings easier to integrate into downstream digital workflows.</Step>
+  <Step title="Industrial relevance over pure accuracy">The project focused on practical usefulness: identifying the information that helps real production decisions rather than optimizing for a benchmark in isolation.</Step>
+</Steps>
+
+<Callout>This project was especially valuable because it showed how computer vision can bridge the gap between visual technical documents and production-oriented decision making.</Callout>

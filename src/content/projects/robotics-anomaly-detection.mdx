@@ -1,0 +1,50 @@
+---
+order: 6
+title: Anomaly Detection in Robotics
+shortTitle: Anomaly Detection in Robotics
+cardTitle: Anomaly Detection in Robotics
+category: Anomaly Detection / Robotics
+context: University
+summary: Detection of anomalies in robotic movements using supervised and unsupervised methods, with evaluation of predictive performance and efficiency.
+lead: A statistical learning project focused on distinguishing anomalous robotic behavior from normal operating patterns through supervised and unsupervised approaches.
+description: A statistical learning project distinguishing anomalous robotic behavior from normal operation with PCA, supervised, unsupervised and neural-network approaches.
+meta:
+  context: Statistical Learning project · Robotics data
+  role: EDA · PCA · Supervised learning · Unsupervised learning
+  output: Comparative anomaly-detection study
+tags: [Machine Learning, Statistical Modeling]
+stack: [Python, PCA, Supervised Learning, Unsupervised Learning, Neural Networks]
+github: https://github.com/Moster2698/StatisticalLearning
+hue: 340
+side:
+  - label: Project focus
+    body: Comparing different statistical-learning perspectives on the same anomaly-detection problem instead of treating anomaly detection as a single-model task.
+---
+import Steps from '../../components/case/Steps.astro';
+import Step from '../../components/case/Step.astro';
+import Callout from '../../components/case/Callout.astro';
+
+## The problem
+
+Robotic systems generate patterns of measurements that describe normal operation. When those patterns change, the deviation can indicate an unexpected movement or an anomalous condition.
+
+The project studies this as a **normal-vs-anomaly learning problem**, exploring multiple statistical approaches to understand which methods are most suitable for separating abnormal behavior from ordinary operation.
+
+## Exploration and modeling
+
+<Steps>
+  <Step title="Explore the data">Use exploratory analysis to understand variable distributions, relationships, and how normal and anomalous observations differ.</Step>
+  <Step title="Study lower-dimensional structure">Apply PCA to investigate whether the dominant directions of variation help reveal structure in the data and improve interpretability.</Step>
+  <Step title="Supervised experiments">Train models with labeled normal/anomaly examples and evaluate their ability to separate the two classes.</Step>
+  <Step title="Unsupervised experiments">Investigate approaches that do not rely on the same level of labeled supervision, comparing their behavior with the supervised baseline.</Step>
+  <Step title="Neural-network exploration">Extend the comparison with neural-network experiments to assess a more flexible nonlinear modeling approach.</Step>
+</Steps>
+
+## What I focused on
+
+- Understanding anomaly detection from both classification and unsupervised-learning perspectives.
+- Using PCA as an exploratory and dimensionality-reduction tool.
+- Comparing approaches under the same dataset and evaluation context.
+- Evaluating not only predictive performance but also the practical complexity of different methods.
+
+<Callout>The main takeaway was that anomaly detection is rarely a one-algorithm problem: the right solution depends heavily on how much labeled anomaly data is available and on the trade-off between interpretability, flexibility, and detection performance.</Callout>

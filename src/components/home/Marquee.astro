@@ -1,0 +1,85 @@
+---
+import { marquee } from '../../data/site';
+const sets = [0, 1];
+---
+
+<div class="marquee" data-marquee data-speed="45" role="region" aria-label="What I build">
+  <span class="marquee-label mono">What I build</span>
+  <div class="marquee-window">
+    <div class="marquee-track" data-marquee-track>
+      {
+        sets.map((s) => (
+          <ul class="marquee-set" aria-hidden={s > 0 ? 'true' : undefined}>
+            {marquee.map((item, i) => (
+              <li class:list={{ outline: i % 2 === 1 }}>
+                {item}
+                <span class="marquee-sep" aria-hidden="true">
+                  ✦
+                </span>
+              </li>
+            ))}
+          </ul>
+        ))
+      }
+    </div>
+  </div>
+</div>
+
+<style>
+  .marquee {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+    padding-block: clamp(1.5rem, 1rem + 1.5vw, 2.5rem);
+    overflow: hidden;
+    border-block: 1px solid var(--line);
+    background: linear-gradient(90deg, rgba(139, 156, 255, 0.04), transparent 50%, rgba(94, 224, 255, 0.04));
+  }
+  .marquee-label {
+    position: relative;
+    z-index: 2;
+    display: none;
+    flex: none;
+    padding-left: var(--pad);
+    color: var(--accent-2);
+  }
+  @media (min-width: 900px) {
+    .marquee-label {
+      display: block;
+    }
+  }
+  .marquee-window {
+    flex: 1;
+    overflow: hidden;
+    mask-image: linear-gradient(90deg, transparent, black 8%, black 92%, transparent);
+  }
+  .marquee-track {
+    display: flex;
+    width: max-content;
+    will-change: transform;
+  }
+  .marquee-set {
+    display: flex;
+    flex: none;
+  }
+  .marquee-set li {
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+    padding-right: 2rem;
+    font-size: clamp(1.75rem, 1rem + 3vw, 3.75rem);
+    font-weight: 600;
+    letter-spacing: -0.045em;
+    white-space: nowrap;
+  }
+  .marquee-set li.outline {
+    color: transparent;
+    -webkit-text-stroke: 1px rgba(184, 192, 214, 0.55);
+  }
+  .marquee-sep {
+    color: var(--accent);
+    font-size: 0.45em;
+    -webkit-text-stroke: 0;
+  }
+</style>

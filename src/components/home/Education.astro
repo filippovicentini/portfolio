@@ -1,0 +1,247 @@
+---
+import Icon from '../Icon.astro';
+import { education, certifications } from '../../data/site';
+---
+
+<section class="section education" id="education" aria-labelledby="edu-title">
+  <div class="container">
+    <header class="section-head">
+      <p class="eyebrow mono" data-reveal>Education &amp; certifications</p>
+      <h2 id="edu-title" data-split>Academic foundations. <em>Applied AI learning.</em></h2>
+      <p data-reveal>
+        A background in applied mathematics and data science, complemented by focused training in AI agents and retrieval-augmented generation.
+      </p>
+    </header>
+
+    <div class="edu-grid">
+      <ol class="degrees">
+        {
+          education.map((d, i) => (
+            <li class:list={['degree', { 'degree--featured': i === 0 }]} data-reveal>
+              <div class="degree-top mono">
+                <span>{d.period}</span>
+                <span>{d.school}</span>
+              </div>
+              <div class="degree-main">
+                <div>
+                  <h3>{d.degree}</h3>
+                  <p class="degree-summary">{d.summary}</p>
+                </div>
+                <div class="degree-grade">
+                  <span class="mono">Final grade</span>
+                  <strong>{d.grade}</strong>
+                  {d.honors && <small>{d.honors}</small>}
+                </div>
+              </div>
+              <div class="degree-thesis">
+                <span class="mono">Thesis</span>
+                <p>{d.thesis}</p>
+                {d.thesisSlug && (
+                  <a class="link-arrow" href={`/projects/${d.thesisSlug}`}>
+                    View thesis case study <Icon name="arrow-up-right" size={15} />
+                  </a>
+                )}
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+
+      <aside class="certs" aria-label="Certifications">
+        <p class="mono certs-label" data-reveal>Certifications</p>
+        <p class="certs-intro" data-reveal>Focused learning in Generative AI, agentic workflows and RAG systems.</p>
+        <ul data-reveal-stagger>
+          {
+            certifications.map((c) => (
+              <li>
+                <a class="cert" href={c.url} target="_blank" rel="noreferrer" data-spotlight>
+                  <div class="cert-top mono">
+                    <span>{c.issuer}</span>
+                    <span>{c.date}</span>
+                  </div>
+                  <h3>{c.title}</h3>
+                  <p>{c.body}</p>
+                  <div class="cert-foot mono">
+                    <span>ID {c.id}</span>
+                    <Icon name="arrow-up-right" size={16} />
+                  </div>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<style>
+  .edu-grid {
+    display: grid;
+    gap: 1rem;
+  }
+  @media (min-width: 1100px) {
+    .edu-grid {
+      grid-template-columns: 1.6fr 1fr;
+    }
+  }
+  .degrees {
+    display: grid;
+    gap: 1rem;
+  }
+  .degree {
+    display: grid;
+    gap: 1.75rem;
+    padding: clamp(1.5rem, 1rem + 2vw, 2.75rem);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+  .degree--featured {
+    background:
+      radial-gradient(90% 120% at 100% 0%, rgba(139, 156, 255, 0.16), transparent 60%),
+      var(--surface);
+    border-color: var(--line-2);
+  }
+  .degree-top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem;
+    color: var(--muted);
+    font-size: 0.6875rem;
+  }
+  .degree-main {
+    display: grid;
+    gap: 1.5rem;
+  }
+  @media (min-width: 640px) {
+    .degree-main {
+      grid-template-columns: 1fr auto;
+      align-items: start;
+    }
+  }
+  .degree h3 {
+    font-size: clamp(1.75rem, 1.2rem + 2vw, 3rem);
+    letter-spacing: -0.045em;
+  }
+  .degree-summary {
+    max-width: 52ch;
+    margin-top: 1rem;
+    color: var(--ink-2);
+  }
+  .degree-grade {
+    display: grid;
+    justify-items: start;
+    gap: 0.25rem;
+  }
+  @media (min-width: 640px) {
+    .degree-grade {
+      justify-items: end;
+      text-align: right;
+    }
+  }
+  .degree-grade .mono {
+    color: var(--muted);
+    font-size: 0.625rem;
+  }
+  .degree-grade strong {
+    font-size: clamp(2.4rem, 1.6rem + 2.6vw, 4rem);
+    font-weight: 600;
+    letter-spacing: -0.05em;
+    line-height: 1;
+  }
+  .degree--featured .degree-grade strong {
+    background: var(--grad);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .degree-grade small {
+    color: var(--accent-2);
+    font-size: var(--fs-sm);
+  }
+  .degree-thesis {
+    display: grid;
+    gap: 0.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--line);
+  }
+  .degree-thesis .mono {
+    color: var(--muted);
+    font-size: 0.625rem;
+  }
+  .degree-thesis p {
+    color: var(--ink-2);
+  }
+  .degree-thesis .link-arrow {
+    justify-self: start;
+    margin-top: 0.5rem;
+  }
+
+  .certs {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding: clamp(1.5rem, 1rem + 2vw, 2.25rem);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: linear-gradient(180deg, rgba(94, 224, 255, 0.06), transparent 50%);
+  }
+  .certs-label {
+    color: var(--accent-2);
+  }
+  .certs-intro {
+    color: var(--ink-2);
+  }
+  .certs ul {
+    display: grid;
+    gap: 0.75rem;
+    margin-top: 0.5rem;
+  }
+  .cert {
+    --mx: 50%;
+    --my: 50%;
+    display: grid;
+    gap: 0.75rem;
+    padding: 1.35rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background:
+      radial-gradient(240px circle at var(--mx) var(--my), rgba(94, 224, 255, 0.1), transparent 70%),
+      rgba(4, 6, 12, 0.5);
+    transition:
+      border-color 0.4s,
+      transform 0.5s var(--ease);
+  }
+  .cert:hover {
+    border-color: rgba(94, 224, 255, 0.4);
+    transform: translateY(-3px);
+  }
+  .cert-top,
+  .cert-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: var(--muted);
+    font-size: 0.625rem;
+  }
+  .cert h3 {
+    font-size: 1.25rem;
+    letter-spacing: -0.03em;
+    line-height: 1.15;
+  }
+  .cert p {
+    color: var(--ink-2);
+    font-size: var(--fs-sm);
+  }
+  .cert-foot :global(svg) {
+    transition:
+      transform 0.5s var(--ease),
+      color 0.3s;
+  }
+  .cert:hover .cert-foot :global(svg) {
+    color: var(--accent-2);
+    transform: translate(3px, -3px);
+  }
+</style>

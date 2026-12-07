@@ -1,0 +1,592 @@
+---
+import { getCollection, render } from 'astro:content';
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+
+export async function getStaticPaths() {
+  const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+  return projects.map((project, i) => ({
+    params: { slug: project.id },
+    props: {
+      project,
+      prev: projects[(i - 1 + projects.length) % projects.length],
+      next: projects[(i + 1) % projects.length],
+    },
+  }));
+}
+
+const { project, prev, next } = Astro.props;
+const { Content, headings } = await render(project);
+const d = project.data;
+const toc = headings.filter((h) => h.depth === 2);
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+
+<Base title={d.title} description={d.description}>
+  <article class="case" style={`--h:${d.hue}`}>
+    <header class="case-hero">
+      <div class="case-hero-bg" aria-hidden="true"></div>
+      <div class="container">
+        <a class="case-back mono" href="/#work" data-reveal>
+          <Icon name="arrow-left" size={14} /> All projects
+        </a>
+        <p class="case-kicker mono" data-reveal data-delay="0.05">
+          <span>{pad(d.order)}</span>
+          {d.category}
+          <span class="case-context">{d.context}</span>
+        </p>
+        <h1 data-split data-split-now data-delay="0.1">{d.title}</h1>
+        <p class="case-lead" data-reveal data-delay="0.35">{d.lead}</p>
+
+        <dl class="case-meta" data-reveal-stagger>
+          <div>
+            <dt class="mono">Context</dt>
+            <dd>{d.meta.context}</dd>
+          </div>
+          <div>
+            <dt class="mono">My role</dt>
+            <dd>{d.meta.role}</dd>
+          </div>
+          <div>
+            <dt class="mono">Output</dt>
+            <dd>{d.meta.output}</dd>
+          </div>
+        </dl>
+      </div>
+
+      {
+        d.cover && (
+          <div class="container case-cover-wrap">
+            <div class="case-cover" data-wipe>
+              <Image
+                src={d.cover}
+                alt={d.coverAlt ?? ''}
+                widths={[640, 1100, 1600]}
+                sizes="(min-width: 1440px) 1340px, 94vw"
+                loading="eager"
+                fetchpriority="high"
+                style={`view-transition-name: cover-${project.id}`}
+              />
+              {d.signal && <span class="case-signal mono">{d.signal}</span>}
+            </div>
+          </div>
+        )
+      }
+    </header>
+
+    <div class="container case-body">
+      <aside class="case-side">
+        <div class="case-side-inner">
+          <nav class="case-toc" aria-label="On this page">
+            <p class="mono">On this page</p>
+            <ol>
+              {
+                toc.map((h) => (
+                  <li>
+                    <a href={`#${h.slug}`} data-toc={h.slug}>
+                      {h.text}
+                    </a>
+                  </li>
+                ))
+              }
+            </ol>
+          </nav>
+
+          <div class="side-card">
+            <p class="mono">Tech stack</p>
+            <ul class="side-tags">
+              {d.stack.map((t) => <li class="chip">{t}</li>)}
+            </ul>
+          </div>
+
+          {
+            d.side.map((s) => (
+              <div class="side-card">
+                <p class="mono">{s.label}</p>
+                <p set:html={s.body} />
+              </div>
+            ))
+          }
+
+          {
+            d.github ? (
+              <a class="btn side-gh" href={d.github} target="_blank" rel="noreferrer" data-magnetic="0.2">
+                <Icon name="github" size={17} /> Open repository
+              </a>
+            ) : (
+              <p class="side-private mono">
+                <Icon name="lock" size={13} /> Private code · company project
+              </p>
+            )
+          }
+        </div>
+      </aside>
+
+      <div class="prose">
+        <Content />
+      </div>
+    </div>
+
+    <nav class="case-nav" aria-label="More projects">
+      <div class="container case-nav-grid">
+        <a class="case-nav-prev" href={`/projects/${prev.id}`}>
+          <span class="mono"><Icon name="arrow-left" size={13} /> Previous</span>
+          <strong>{prev.data.shortTitle}</strong>
+        </a>
+        <a class="case-nav-next" href={`/projects/${next.id}`} style={`--nh:${next.data.hue}`} data-cursor="Next">
+          <span class="mono">Next project <Icon name="arrow-right" size={13} /></span>
+          <strong>{next.data.title}</strong>
+          <span class="case-nav-cat mono">{next.data.category}</span>
+        </a>
+      </div>
+    </nav>
+  </article>
+
+  <dialog class="lightbox" data-lightbox aria-label="Enlarged image">
+    <img alt="" />
+    <button type="button" class="lightbox-close mono" data-lightbox-close>Close ✕</button>
+  </dialog>
+</Base>
+
+<script>
+  import { ScrollTrigger } from '../../scripts/motion';
+
+  // Table of contents: highlight the section being read
+  document.querySelectorAll<HTMLAnchorElement>('[data-toc]').forEach((link) => {
+    const target = document.getElementById(link.dataset.toc!);
+    if (!target) return;
+    // Headings live directly in the prose; measure until the next h2
+    let end: Element | null = target.nextElementSibling;
+    while (end && end.nextElementSibling && end.nextElementSibling.tagName !== 'H2') end = end.nextElementSibling;
+    ScrollTrigger.create({
+      trigger: target,
+      endTrigger: end ?? target,
+      start: 'top 45%',
+      end: 'bottom 45%',
+      onToggle: ({ isActive }) => link.classList.toggle('is-active', isActive),
+    });
+  });
+
+  // Lightbox for figures
+  const box = document.querySelector<HTMLDialogElement>('[data-lightbox]');
+  const img = box?.querySelector('img');
+  if (box && img) {
+    document.querySelectorAll<HTMLButtonElement>('[data-zoom]').forEach((btn) =>
+      btn.addEventListener('click', () => {
+        const inner = btn.querySelector('img');
+        img.src = inner?.currentSrc || btn.dataset.zoom!;
+        img.alt = inner?.alt ?? '';
+        box.showModal();
+        window.__lenis?.stop();
+      }),
+    );
+    box.addEventListener('click', () => box.close());
+    box.addEventListener('close', () => window.__lenis?.start());
+  }
+</script>
+
+<style>
+  .case-hero {
+    position: relative;
+    padding-top: calc(var(--nav-h) + clamp(2.5rem, 1.5rem + 4vw, 5rem));
+    overflow: clip;
+  }
+  .case-hero-bg {
+    position: absolute;
+    inset: 0 0 30%;
+    z-index: -1;
+    background:
+      radial-gradient(50% 70% at 80% 0%, hsl(var(--h) 85% 62% / 0.22), transparent 70%),
+      radial-gradient(40% 60% at 10% 20%, hsl(calc(var(--h) + 40) 85% 62% / 0.08), transparent 70%);
+  }
+  .case-hero-bg::after {
+    position: absolute;
+    inset: 0;
+    content: '';
+    background-image:
+      linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+    background-size: 64px 64px;
+    mask-image: radial-gradient(70% 80% at 70% 0%, black, transparent);
+  }
+  .case-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--muted);
+    transition: color 0.3s;
+  }
+  .case-back:hover {
+    color: var(--ink);
+  }
+  .case-kicker {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1rem;
+    margin-top: clamp(2rem, 1.5rem + 2vw, 3.5rem);
+    color: var(--ink-2);
+  }
+  .case-kicker > span:first-child {
+    color: hsl(var(--h) 90% 75%);
+  }
+  .case-context {
+    padding: 0.2rem 0.6rem;
+    border: 1px solid var(--line-2);
+    border-radius: 999px;
+    color: var(--muted);
+  }
+  .case-hero h1 {
+    max-width: 16ch;
+    margin-top: 1.5rem;
+    font-size: clamp(2.6rem, 1.2rem + 5.6vw, 7rem);
+    letter-spacing: -0.055em;
+    line-height: 0.95;
+  }
+  .case-lead {
+    max-width: 58ch;
+    margin-top: 2rem;
+    color: var(--ink-2);
+    font-size: var(--fs-lg);
+  }
+  .case-meta {
+    display: grid;
+    gap: 1px;
+    margin: clamp(2.5rem, 2rem + 2vw, 4rem) 0 0;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--line);
+  }
+  @media (min-width: 800px) {
+    .case-meta {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+  .case-meta div {
+    padding: 1.35rem 1.5rem;
+    background: var(--bg-2);
+  }
+  .case-meta dt {
+    color: var(--muted);
+    font-size: 0.625rem;
+  }
+  .case-meta dd {
+    margin: 0.5rem 0 0;
+    font-weight: 500;
+  }
+
+  .case-cover-wrap {
+    margin-top: clamp(2.5rem, 2rem + 2vw, 4rem);
+  }
+  .case-cover {
+    position: relative;
+    overflow: hidden;
+    border-radius: calc(var(--radius) + 4px);
+    background: #f4f6fb;
+    aspect-ratio: 16 / 8;
+  }
+  .case-cover :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .case-signal {
+    position: absolute;
+    left: 1.25rem;
+    bottom: 1.25rem;
+    padding: 0.55rem 0.95rem;
+    border-radius: 999px;
+    background: rgba(4, 6, 12, 0.78);
+    backdrop-filter: blur(10px);
+  }
+  @media (max-width: 700px) {
+    .case-cover {
+      aspect-ratio: 4 / 3;
+    }
+  }
+
+  /* Body */
+  .case-body {
+    display: grid;
+    gap: 3rem;
+    padding-block: clamp(4rem, 3rem + 4vw, 8rem);
+  }
+  @media (min-width: 1100px) {
+    .case-body {
+      grid-template-columns: 300px minmax(0, 760px);
+      justify-content: space-between;
+    }
+  }
+  .case-side {
+    order: 2;
+  }
+  @media (min-width: 1100px) {
+    .case-side {
+      order: 0;
+    }
+    .case-side-inner {
+      position: sticky;
+      top: calc(var(--nav-h) + 2rem);
+    }
+  }
+  .case-side-inner {
+    display: grid;
+    gap: 1rem;
+  }
+  .case-toc {
+    display: none;
+    padding-bottom: 1rem;
+  }
+  @media (min-width: 1100px) {
+    .case-toc {
+      display: block;
+    }
+  }
+  .case-toc .mono,
+  .side-card > .mono {
+    color: var(--muted);
+    font-size: 0.625rem;
+  }
+  .case-toc ol {
+    display: grid;
+    gap: 0.15rem;
+    margin-top: 0.85rem;
+    border-left: 1px solid var(--line);
+  }
+  .case-toc a {
+    position: relative;
+    display: block;
+    padding: 0.35rem 0 0.35rem 1rem;
+    color: var(--muted);
+    font-size: var(--fs-sm);
+    transition: color 0.3s;
+  }
+  .case-toc a::before {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: -1px;
+    width: 1px;
+    content: '';
+    background: hsl(var(--h) 90% 72%);
+    transform: scaleY(0);
+    transition: transform 0.4s var(--ease);
+  }
+  .case-toc a:hover,
+  .case-toc a.is-active {
+    color: var(--ink);
+  }
+  .case-toc a.is-active::before {
+    transform: none;
+  }
+  .side-card {
+    display: grid;
+    gap: 0.75rem;
+    padding: 1.25rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+  }
+  .side-card p:not(.mono) {
+    color: var(--ink-2);
+    font-size: var(--fs-sm);
+  }
+  .side-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+  .side-tags .chip {
+    height: 26px;
+    font-size: 0.75rem;
+  }
+  .side-gh {
+    justify-content: center;
+  }
+  .side-private {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--muted);
+    font-size: 0.6875rem;
+  }
+
+  /* Prose */
+  .prose :global(h2) {
+    margin-top: clamp(3.5rem, 3rem + 2vw, 5rem);
+    font-size: clamp(1.9rem, 1.4rem + 1.8vw, 2.9rem);
+    letter-spacing: -0.045em;
+    scroll-margin-top: calc(var(--nav-h) + 2rem);
+  }
+  .prose :global(h2:first-child) {
+    margin-top: 0;
+  }
+  .prose :global(h2::before) {
+    display: block;
+    width: 36px;
+    height: 2px;
+    margin-bottom: 1.25rem;
+    content: '';
+    background: hsl(var(--h) 90% 72%);
+  }
+  .prose :global(p) {
+    margin-top: 1.25rem;
+    color: var(--ink-2);
+    font-size: 1.0625rem;
+    line-height: 1.75;
+  }
+  .prose :global(strong) {
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .prose :global(code) {
+    padding: 0.1rem 0.4rem;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--surface);
+    font-family: var(--font-mono);
+    font-size: 0.9em;
+  }
+  .prose :global(> ul) {
+    display: grid;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+  }
+  .prose :global(> ul li) {
+    position: relative;
+    padding-left: 1.75rem;
+    color: var(--ink-2);
+  }
+  .prose :global(> ul li::before) {
+    position: absolute;
+    top: 0.7em;
+    left: 0;
+    width: 10px;
+    height: 1px;
+    content: '';
+    background: hsl(var(--h) 90% 72%);
+  }
+  .prose :global(.figure-pair) {
+    display: grid;
+    gap: 1rem;
+  }
+  @media (min-width: 720px) {
+    .prose :global(.figure-pair) {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  /* Prev / next */
+  .case-nav {
+    border-top: 1px solid var(--line);
+  }
+  .case-nav-grid {
+    display: grid;
+    gap: 1px;
+  }
+  @media (min-width: 900px) {
+    .case-nav-grid {
+      grid-template-columns: 1fr 2fr;
+    }
+  }
+  .case-nav a {
+    display: grid;
+    align-content: center;
+    gap: 0.75rem;
+    padding-block: clamp(2.5rem, 2rem + 3vw, 5rem);
+  }
+  .case-nav .mono {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: var(--muted);
+  }
+  .case-nav-prev strong {
+    font-size: var(--fs-xl);
+    letter-spacing: -0.03em;
+    color: var(--ink-2);
+    transition: color 0.3s;
+  }
+  .case-nav-prev:hover strong {
+    color: var(--ink);
+  }
+  .case-nav-next {
+    position: relative;
+    isolation: isolate;
+  }
+  @media (min-width: 900px) {
+    .case-nav-next {
+      padding-left: 3rem;
+      border-left: 1px solid var(--line);
+      text-align: right;
+      justify-items: end;
+    }
+  }
+  .case-nav-next::before {
+    position: absolute;
+    inset: 0 calc(-1 * var(--pad)) 0 0;
+    z-index: -1;
+    content: '';
+    background: radial-gradient(80% 120% at 100% 50%, hsl(var(--nh) 85% 62% / 0.2), transparent 70%);
+    opacity: 0;
+    transition: opacity 0.6s;
+  }
+  .case-nav-next:hover::before {
+    opacity: 1;
+  }
+  .case-nav-next strong {
+    max-width: 20ch;
+    font-size: clamp(2rem, 1.2rem + 3.4vw, 4.5rem);
+    letter-spacing: -0.05em;
+    line-height: 1;
+    transition: transform 0.6s var(--ease);
+  }
+  .case-nav-next:hover strong {
+    transform: translateX(-0.5rem);
+  }
+  .case-nav-cat {
+    color: hsl(var(--nh) 90% 75%) !important;
+  }
+
+  /* Lightbox */
+  .lightbox {
+    max-width: 96vw;
+    max-height: 94svh;
+    padding: 0;
+    border: 0;
+    border-radius: 16px;
+    background: #f6f7fb;
+    overflow: visible;
+  }
+  .lightbox::backdrop {
+    background: rgba(2, 3, 8, 0.88);
+    backdrop-filter: blur(8px);
+  }
+  .lightbox[open] {
+    animation: lb-in 0.45s var(--ease);
+  }
+  @keyframes lb-in {
+    from {
+      opacity: 0;
+      transform: scale(0.94);
+    }
+  }
+  .lightbox img {
+    max-width: 96vw;
+    max-height: 94svh;
+    border-radius: 16px;
+    object-fit: contain;
+  }
+  .lightbox-close {
+    position: fixed;
+    top: 1.25rem;
+    right: 1.25rem;
+    padding: 0.6rem 1rem;
+    border: 1px solid var(--line-2);
+    border-radius: 999px;
+    background: rgba(4, 6, 12, 0.8);
+    color: var(--ink);
+  }
+</style>

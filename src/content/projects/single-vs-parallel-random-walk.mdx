@@ -1,0 +1,87 @@
+---
+order: 4
+featured: true
+title: Single vs Parallel Random Walks
+shortTitle: Parallel Random Walks
+cardTitle: Single vs. parallel random walks.
+category: Probability / Simulation
+context: University
+origin: Probability for Data Science · University of Verona
+summary: Simulation of graph cover times showing how parallel random walks can dramatically change the scaling behavior of exploration.
+lead: A simulation study of graph cover time, showing how parallel exploration can dramatically change the scaling behavior of a random-walk process.
+description: A simulation study of graph cover time comparing a single random walk (n log n) with parallel random walks (log n) on complete graphs.
+meta:
+  context: Probability for Data Science · University of Verona
+  role: Simulation · Analysis · Visualization
+  output: Jupyter Notebook comparing theoretical and empirical cover-time scaling
+signal: n log n → log n
+cover: ../../assets/images/random-walk/single-vs-parallel-scaling.png
+coverAlt: Comparison of single and parallel random walk cover-time scaling
+tags: [Python, NetworkX, Probability, Simulation]
+stack: [Python, NetworkX, NumPy, Matplotlib, Jupyter Notebook]
+github: https://github.com/filippovicentini/single-vs-parallel-random-walk
+hue: 270
+side:
+  - label: Main result
+    body: Empirical simulations illustrate the transition from approximately <strong>n log n</strong> cover-time growth for a single walk to approximately <strong>log n</strong> when using k = n parallel walks.
+---
+import Figure from '../../components/case/Figure.astro';
+import Steps from '../../components/case/Steps.astro';
+import Step from '../../components/case/Step.astro';
+import Callout from '../../components/case/Callout.astro';
+import parallel from '../../assets/images/random-walk/cover-time-vs-parallel-walks.png';
+import scaling from '../../assets/images/random-walk/single-vs-parallel-scaling.png';
+
+## Overview
+
+A random walk is one of the simplest stochastic processes, but its behavior becomes much more interesting when the goal is to **visit every node of a graph**. The number of steps required to do this is known as the **cover time**.
+
+For this university project, developed for the **Probability for Data Science** course at the University of Verona, I used simulations on complete graphs to compare a **single random walk** with **multiple independent walks running in parallel**.
+
+## The question
+
+The main question was simple: **how much faster can a graph be explored when several random walks operate at the same time?**
+
+Rather than treating the theoretical result only as a formula, I built numerical experiments that make the difference in scaling visible. This allowed me to compare empirical cover times with the expected asymptotic behavior as the graph size increases.
+
+## Experiment design
+
+<Steps>
+  <Step title="Simulate one random walk">Start from a node of a complete graph and repeatedly move to a randomly selected neighbor until every node has been visited.</Step>
+  <Step title="Measure cover time">Record the number of steps required to cover the graph and repeat the experiment across increasing graph sizes.</Step>
+  <Step title="Introduce parallel exploration">Run multiple independent random walks simultaneously and stop when the union of all visited nodes covers the graph.</Step>
+  <Step title="Compare with theory">Compare the simulated results with the expected <strong>n log n</strong> behavior for one walk and <strong>log n</strong> behavior when the number of parallel walks scales with the graph size.</Step>
+</Steps>
+
+## Effect of parallelism
+
+The first experiment keeps the underlying exploration problem fixed while increasing the number of walks running in parallel. The reduction in cover time is immediate: the largest gains occur when moving from very few walks to a small parallel group, followed by progressively smaller improvements as more walks are added.
+
+<Figure
+  src={parallel}
+  alt="Line chart showing cover time decreasing as the number of parallel random walks increases."
+  title="Cover time vs. number of parallel walks."
+  caption="Increasing the number of simultaneous explorers substantially reduces the number of steps needed to cover the graph, with diminishing returns as parallelism grows."
+/>
+
+## Empirical scaling vs. theory
+
+The most important result is the change in asymptotic behavior. The simulations closely follow the expected theoretical trends: a single walk grows approximately like **n log n**, while using **k = n** parallel walks produces behavior consistent with **log n**.
+
+<Figure
+  src={scaling}
+  alt="Two charts comparing single random walk cover time with n log n scaling and parallel random walk cover time with log n scaling."
+  title="Single vs. parallel scaling."
+  caption="On the left, the empirical single-walk cover time tracks a constant multiple of n log n. On the right, with one parallel walk per node, the observed cover time follows a logarithmic growth pattern."
+/>
+
+## Key takeaway
+
+The project makes an abstract probabilistic result visually intuitive: parallelism does more than reduce a constant factor. Under the studied setup, it changes the way the cover time grows with the size of the graph.
+
+- Single-walk exploration becomes increasingly expensive as the graph grows.
+- Parallel exploration dramatically reduces the time required to visit the full graph.
+- Simulation provides a practical way to validate and communicate asymptotic results.
+- The project combines probability, graph algorithms, numerical experimentation, and scientific visualization.
+
+<Callout>What I found most interesting was seeing a theoretical scaling law emerge directly from simulation: computation turned an asymptotic probability result into something measurable and visually clear.</Callout>

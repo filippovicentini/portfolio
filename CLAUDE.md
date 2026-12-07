@@ -154,6 +154,10 @@ _Ultimo aggiornamento: 2026-12-07_
     - Dopo questa correzione Filippo vedeva ancora "allargarsi ad ogni tocco": era l'animazione stessa della copertina verso la pagina progetto. Sotto i 768 px è stata tolta (`view-transition-name: none !important` in `global.css`); resta la dissolvenza della pagina. Su desktop l'animazione c'è ancora.
     - Lo screenshot di Filippo ha poi mostrato la causa vera: la card diventava davvero più larga dello schermo, senza aprire il progetto. Ipotesi: in Safari la copertina 16:10 rimandava la sua altezza nella larghezza minima della card, che cresceva a ogni ricalcolo del layout. Soluzione: `.stack-item` con `min-width: 0`, `max-width: 86%` e `contain: inline-size` sotto i 768 px. In WebKit automatizzato le card restano a 301 px dopo scorrimenti e ridimensionamenti, ma il bug lì non si riproduceva nemmeno prima.
     - **Confermato da Filippo sul suo iPhone il 2026-12-07: "ora funziona"** (commit `c41e0f4`).
+- **2026-12-07 — Skills ed Education su smartphone** sul ramo `mobile-skills-edu`, su richiesta di Filippo ("migliorare e modernizzare"). Solo sotto i 768 px, stesso markup:
+  - Skills: carosello sistemato (scelta di Filippo, al posto di lista o pillole). Card alte quanto il loro contenuto, larghezza bloccata come in Work, puntini di posizione; "Additional tools" e "Languages" come righe semplici con l'etichetta sopra, senza riquadri tratteggiati.
+  - Education: tessere "bento" (Filippo voleva "qualcosa di più moderno"; scartate linea del tempo, card pulite, voto in primo piano, badge, carosello). Tessera larga per la magistrale con il voto grande a gradiente e il link alla tesi; tessera larga per la triennale; le due certificazioni come tessere affiancate, senza riquadro esterno.
+  - I puntini dei caroselli ora sono condivisi: classe `.carousel-dots` in `global.css` e `src/scripts/carousel-dots.ts`. In fondo al carosello si accende sempre l'ultimo puntino.
 - [ ] Far approvare a Filippo le frasi nuove che non erano nel vecchio sito:
   - testo contatti ("Open to conversations…") in `Footer.astro`;
   - testi della pagina 404.

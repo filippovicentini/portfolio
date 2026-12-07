@@ -354,6 +354,32 @@ p {
   white-space: nowrap;
 }
 
+/* Position dots under the phone carousels (Work, Skills). Hidden from 768px up. */
+.carousel-dots {
+  display: none;
+}
+@media (max-width: 767px) {
+  .carousel-dots {
+    display: flex;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-top: 1.25rem;
+  }
+  .carousel-dots span {
+    width: 6px;
+    height: 6px;
+    border-radius: 3px;
+    background: var(--line-2);
+    transition:
+      width 0.3s var(--ease),
+      background-color 0.3s;
+  }
+  .carousel-dots span.is-active {
+    width: 18px;
+    background: var(--accent-2);
+  }
+}
+
 /* =========================================================
    Motion states (JS adds .js; failsafe adds .motion-failed)
    ========================================================= */

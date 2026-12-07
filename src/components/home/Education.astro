@@ -242,58 +242,118 @@ import { education, certifications } from '../../data/site';
     transform: translate(3px, -3px);
   }
 
-  /* Phones: degrees show title, school, years, grade and the thesis link;
-     certifications become simple rows. Desktop keeps the full text. */
+  /* Phones: a bento of tiles. A wide tile for the master's degree with the grade as the hero,
+     a low wide tile for the bachelor's, the two certifications as square tiles side by side.
+     Desktop keeps the full text. */
   @media (max-width: 767px) {
+    .edu-grid,
+    .degrees {
+      gap: 0.75rem;
+    }
     .degree {
       gap: 1rem;
       padding: 1.25rem;
     }
-    .degree-main {
-      grid-template-columns: 1fr auto;
-      align-items: end;
-      gap: 1rem;
-    }
-    .degree h3 {
-      font-size: 1.5rem;
+    .degree-top {
+      flex-direction: column;
+      gap: 0.15rem;
+      font-size: 0.625rem;
     }
     .degree-summary,
     .degree-grade .mono,
     .degree-thesis .mono,
-    .degree-thesis p {
+    .degree-thesis p,
+    .degree-thesis:not(:has(a)) {
       display: none;
+    }
+    .degree h3 {
+      font-size: 1.35rem;
+    }
+    /* Bachelor's: title left, grade right, on one row. */
+    .degree-main {
+      grid-template-columns: 1fr auto;
+      align-items: end;
+      gap: 1rem;
     }
     .degree-grade {
       justify-items: end;
       text-align: right;
     }
     .degree-grade strong {
-      font-size: 2rem;
+      font-size: 1.9rem;
+    }
+    /* Master's: the grade is the hero of the tile. */
+    .degree--featured {
+      gap: 1.25rem;
+      padding: 1.5rem 1.25rem 1.25rem;
+    }
+    .degree--featured h3 {
+      font-size: 1.65rem;
+    }
+    .degree--featured .degree-main {
+      grid-template-columns: 1fr;
+      gap: 1.25rem;
+    }
+    .degree--featured .degree-grade {
+      display: flex;
+      align-items: baseline;
+      gap: 0.75rem;
+      text-align: left;
+    }
+    .degree--featured .degree-grade strong {
+      font-size: 3.5rem;
     }
     .degree-thesis {
-      padding-top: 0.9rem;
+      padding-top: 1rem;
     }
     .degree-thesis .link-arrow {
       margin-top: 0;
     }
-    .degree-thesis:not(:has(a)) {
-      display: none;
-    }
+
+    /* Certifications: no outer box, two square tiles. */
     .certs {
       gap: 0.75rem;
-      padding: 1.25rem;
+      padding: 0;
+      border: 0;
+      background: none;
+    }
+    .certs-label {
+      margin-top: 0.75rem;
+      font-size: 0.625rem;
     }
     .certs-intro,
     .cert p,
-    .cert-foot {
+    .cert-foot span {
       display: none;
     }
+    .certs ul {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      margin-top: 0;
+    }
+    .certs li {
+      display: flex;
+    }
     .cert {
-      gap: 0.4rem;
-      padding: 1rem 1.1rem;
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      gap: 0.6rem;
+      padding: 1rem;
+      border-radius: var(--radius);
+    }
+    .cert-top {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.15rem;
     }
     .cert h3 {
-      font-size: 1.05rem;
+      font-size: 1rem;
+      line-height: 1.2;
+    }
+    .cert-foot {
+      justify-content: flex-end;
+      margin-top: auto;
+      color: var(--accent-2);
     }
   }
 </style>

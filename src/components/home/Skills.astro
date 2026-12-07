@@ -9,7 +9,7 @@ import { skills, additionalTools, languages } from '../../data/site';
       <h2 id="skills-title" data-split>Built around AI. <em>Grounded in data.</em></h2>
     </header>
 
-    <ul class="bento" data-reveal-stagger>
+    <ul class="bento" data-reveal-stagger data-skills-track>
       {
         skills.map((s) => (
           <li class="skill" data-spotlight data-tilt="4">
@@ -23,6 +23,9 @@ import { skills, additionalTools, languages } from '../../data/site';
         ))
       }
     </ul>
+    <div class="carousel-dots" aria-hidden="true" data-skills-dots>
+      {skills.map((_, i) => <span class:list={{ 'is-active': i === 0 }} />)}
+    </div>
 
     <div class="skills-extra" data-reveal-stagger>
       <div>
@@ -36,6 +39,11 @@ import { skills, additionalTools, languages } from '../../data/site';
     </div>
   </div>
 </section>
+
+<script>
+  import { syncCarouselDots } from '../../scripts/carousel-dots';
+  syncCarouselDots(document.querySelector('[data-skills-track]'), document.querySelector('[data-skills-dots]'));
+</script>
 
 <style>
   .bento {
@@ -118,6 +126,8 @@ import { skills, additionalTools, languages } from '../../data/site';
       /* Scroll containers stop touch-action inheritance: repeat it so quick swipes
          are never read as a double-tap zoom on iPhone. */
       touch-action: manipulation;
+      /* Each card is as tall as its own content: no empty space under short tool lists. */
+      align-items: flex-start;
       margin-inline: calc(var(--pad) * -1);
       padding-inline: var(--pad);
       overflow-x: auto;
@@ -131,6 +141,10 @@ import { skills, additionalTools, languages } from '../../data/site';
     }
     .skill {
       flex: 0 0 82%;
+      /* Width never depends on content (Safari grew carousel cards on each relayout). */
+      min-width: 0;
+      max-width: 82%;
+      contain: inline-size;
       gap: 0.75rem;
       padding: 1.4rem;
       scroll-snap-align: start;
@@ -164,5 +178,26 @@ import { skills, additionalTools, languages } from '../../data/site';
   }
   .skills-extra p {
     color: var(--ink-2);
+  }
+  /* Phones: two plain rows instead of two dashed boxes. */
+  @media (max-width: 767px) {
+    .skills-extra {
+      gap: 0;
+      margin-top: 1.75rem;
+    }
+    .skills-extra div {
+      display: grid;
+      gap: 0.3rem;
+      padding: 0.9rem 0;
+      border: 0;
+      border-top: 1px solid var(--line);
+      border-radius: 0;
+    }
+    .skills-extra div:last-child {
+      border-bottom: 1px solid var(--line);
+    }
+    .skills-extra .mono {
+      font-size: 0.625rem;
+    }
   }
 </style>

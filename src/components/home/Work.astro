@@ -72,7 +72,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
         ))
       }
     </ol>
-    <div class="stack-dots" aria-hidden="true" data-stack-dots>
+    <div class="carousel-dots" aria-hidden="true" data-stack-dots>
       {featured.map((_, i) => <span class:list={{ 'is-active': i === 0 }} />)}
     </div>
 
@@ -106,10 +106,10 @@ const pad = (n: number) => String(n).padStart(2, '0');
 
 <script>
   import { gsap, ScrollTrigger, reduced } from '../../scripts/motion';
+  import { syncCarouselDots } from '../../scripts/carousel-dots';
 
   // Phones: the featured cards become a swipe carousel; keep the dots in sync.
   const stack = document.querySelector<HTMLElement>('[data-stack]');
-  const dots = document.querySelectorAll<HTMLElement>('[data-stack-dots] span');
   // Each card is one big link. On iPhone some swipes ended as a click and opened the project
   // (the cover then grew into the case-study page). Ignore clicks that end a swipe or land
   // while the carousel is still moving; a deliberate tap still opens the project.
@@ -149,22 +149,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
     );
   }
 
-  if (stack && dots.length) {
-    let frame = 0;
-    stack.addEventListener(
-      'scroll',
-      () => {
-        cancelAnimationFrame(frame);
-        frame = requestAnimationFrame(() => {
-          const items = stack.children;
-          const step = items.length > 1 ? (items[1] as HTMLElement).offsetLeft - (items[0] as HTMLElement).offsetLeft : 1;
-          const active = Math.round(stack.scrollLeft / step);
-          dots.forEach((d, i) => d.classList.toggle('is-active', i === active));
-        });
-      },
-      { passive: true },
-    );
-  }
+  syncCarouselDots(stack, document.querySelector('[data-stack-dots]'));
 
   // As each card is covered by the next one, push it back in depth.
   if (!reduced) {
@@ -409,9 +394,6 @@ const pad = (n: number) => String(n).padStart(2, '0');
   }
 
   /* Phones: swipe carousel with compact cards (image, title, link) */
-  .stack-dots {
-    display: none;
-  }
   @media (max-width: 767px) {
     .stack {
       display: flex;
@@ -464,26 +446,6 @@ const pad = (n: number) => String(n).padStart(2, '0');
     }
     .stack-foot {
       padding-top: 1rem;
-    }
-    .stack-dots {
-      display: flex;
-      justify-content: center;
-      gap: 0.5rem;
-      margin-top: 1.25rem;
-    }
-    .stack-dots span {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: var(--line-2);
-      transition:
-        width 0.3s var(--ease),
-        background-color 0.3s;
-    }
-    .stack-dots span.is-active {
-      width: 18px;
-      border-radius: 3px;
-      background: var(--accent-2);
     }
   }
 

@@ -152,6 +152,7 @@ _Ultimo aggiornamento: 2026-12-07_
     - Soluzione in `Work.astro`: il carosello ignora il clic se nello stesso gesto il dito si è spostato di più di 10 px, o se il carosello ha scorso negli ultimi 300 ms. Verificato in Chrome con gesti touch veri: gli swipe non aprono più il progetto, il tocco sì.
     - Tentativi precedenti, rimasti perché innocui: niente zoom GSAP delle copertine sotto i 768 px; `touch-action: manipulation` su `html`, `.stack` e `.bento`.
     - Dopo questa correzione Filippo vedeva ancora "allargarsi ad ogni tocco": era l'animazione stessa della copertina verso la pagina progetto. Sotto i 768 px è stata tolta (`view-transition-name: none !important` in `global.css`); resta la dissolvenza della pagina. Su desktop l'animazione c'è ancora.
+    - Lo screenshot di Filippo ha poi mostrato la causa vera: la card diventava davvero più larga dello schermo, senza aprire il progetto. Ipotesi: in Safari la copertina 16:10 rimandava la sua altezza nella larghezza minima della card, che cresceva a ogni ricalcolo del layout. Soluzione: `.stack-item` con `min-width: 0`, `max-width: 86%` e `contain: inline-size` sotto i 768 px. In WebKit automatizzato le card restano a 301 px dopo scorrimenti e ridimensionamenti, ma il bug lì non si riproduceva nemmeno prima.
     - **Da confermare sul telefono di Filippo.**
 - [ ] Far approvare a Filippo le frasi nuove che non erano nel vecchio sito:
   - testo contatti ("Open to conversations…") in `Footer.astro`;

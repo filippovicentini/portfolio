@@ -432,6 +432,11 @@ const pad = (n: number) => String(n).padStart(2, '0');
     }
     .stack-item {
       flex: 0 0 86%;
+      /* Fixed width, never sized by content. In Safari the 16:10 cover fed its height back
+         into the card's minimum width, so the cards got wider on every relayout (each swipe). */
+      min-width: 0;
+      max-width: 86%;
+      contain: inline-size;
       scroll-snap-align: start;
     }
     .stack-card {
@@ -441,6 +446,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
     }
     .stack-media {
       order: -1;
+      min-width: 0;
       margin: 0.6rem 0.6rem 0;
     }
     .stack-info {

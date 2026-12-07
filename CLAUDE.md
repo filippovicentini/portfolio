@@ -140,7 +140,7 @@ _Ultimo aggiornamento: 2026-12-07_
   - Filippo **non** ha voluto togliere: gli extra della hero (lista focus, riga in basso, orologio nella barra), il marquee e le descrizioni delle lauree in Education. Non riproporli.
   - In `site.ts` restano i campi non più mostrati (`foundation`, `key`/`verbs`/`body`/`proof` delle skills, `body` e `project` delle esperienze), così si possono ripristinare.
   - Homepage desktop: da circa 11.900 a 10.600 px, da circa 1.130 a 820 parole.
-- **2026-12-07 — Homepage compatta su smartphone** sul ramo `mobile-compact`, su richiesta di Filippo ("troppa roba, troppo lungo"). Solo sotto i 768 px; tablet e desktop invariati, stesso markup:
+- **2026-12-07 — Homepage compatta su smartphone** sul ramo `mobile-compact` (unito a `main` e online il 2026-12-07), su richiesta di Filippo ("troppa roba, troppo lungo"). Solo sotto i 768 px; tablet e desktop invariati, stesso markup:
   - Work: le 4 card in evidenza diventano un carosello a scorrimento con immagine, titolo e link, più i puntini di posizione (script in `Work.astro`). Sopra i 768 px resta l'effetto "carte impilate" di GSAP;
   - Skills: carosello a scorrimento;
   - Education: lauree senza descrizione e senza testo della tesi (resta il link); certificazioni come righe semplici;
@@ -154,7 +154,7 @@ _Ultimo aggiornamento: 2026-12-07_
     - Dopo questa correzione Filippo vedeva ancora "allargarsi ad ogni tocco": era l'animazione stessa della copertina verso la pagina progetto. Sotto i 768 px è stata tolta (`view-transition-name: none !important` in `global.css`); resta la dissolvenza della pagina. Su desktop l'animazione c'è ancora.
     - Lo screenshot di Filippo ha poi mostrato la causa vera: la card diventava davvero più larga dello schermo, senza aprire il progetto. Ipotesi: in Safari la copertina 16:10 rimandava la sua altezza nella larghezza minima della card, che cresceva a ogni ricalcolo del layout. Soluzione: `.stack-item` con `min-width: 0`, `max-width: 86%` e `contain: inline-size` sotto i 768 px. In WebKit automatizzato le card restano a 301 px dopo scorrimenti e ridimensionamenti, ma il bug lì non si riproduceva nemmeno prima.
     - **Confermato da Filippo sul suo iPhone il 2026-12-07: "ora funziona"** (commit `c41e0f4`).
-- **2026-12-07 — Skills ed Education su smartphone** sul ramo `mobile-skills-edu`, su richiesta di Filippo ("migliorare e modernizzare"). Solo sotto i 768 px, stesso markup:
+- **2026-12-07 — Skills ed Education su smartphone** sul ramo `mobile-skills-edu` (commit `6c50197`, unito a `main` e online il 2026-12-07), su richiesta di Filippo ("migliorare e modernizzare"). Solo sotto i 768 px, stesso markup:
   - Skills: carosello sistemato (scelta di Filippo, al posto di lista o pillole). Card alte quanto il loro contenuto, larghezza bloccata come in Work, puntini di posizione; "Additional tools" e "Languages" come righe semplici con l'etichetta sopra, senza riquadri tratteggiati.
   - Education: tessere "bento" (Filippo voleva "qualcosa di più moderno"; scartate linea del tempo, card pulite, voto in primo piano, badge, carosello). Tessera larga per la magistrale con il voto grande a gradiente e il link alla tesi; tessera larga per la triennale; le due certificazioni come tessere affiancate, senza riquadro esterno.
   - About: tolta su tutti i dispositivi la griglia dei numeri (R², ROC AUC, 110/110, 3 feature YOLO), su richiesta di Filippo. I dati restano in `stats` di `site.ts`. Homepage a 390 px: 7,4 schermate.

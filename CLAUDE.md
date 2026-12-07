@@ -118,7 +118,7 @@ _Ultimo aggiornamento: 2026-12-07_
 - [x] Filippo ha visto l'anteprima: "mi piace". Pubblicato subito: `redesign-neural` unito a `main` (fast-forward) il 2026-12-07.
 - Nota: il sito attuale in produzione risponde 200 con la homepage agli URL inesistenti. Il nuovo sito ha `404.astro`.
 - **Audit del 2026-12-07** (Lighthouse e trace con chrome-devtools-mcp sul preview locale). Punteggi iniziali della home: A11y 92, Best Practices 100, SEO 100, Agentic 50.
-- **Correzioni sul ramo `audit-fixes`** (2026-12-07, non ancora committate):
+- **Correzioni sul ramo `audit-fixes`** (2026-12-07, commit `d9784ff` pushato, build Cloudflare riuscita, anteprima `audit-fixes.filippo-vicentini.pages.dev`; unito a `main` su richiesta di Filippo il 2026-12-07):
   - canonical e `og:url` della home puntavano a `/index`, che fa un redirect 308. Bug presente anche in produzione. Corretto in `Base.astro`;
   - `aria-label` sul manifesto: ora testo `sr-only` più copia animata `aria-hidden`, con SplitText `aria: 'none'`;
   - logo "fv." e pulsante ⌘K: testo `sr-only` al posto di `aria-label`;

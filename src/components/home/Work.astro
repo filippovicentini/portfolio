@@ -156,12 +156,16 @@ const pad = (n: number) => String(n).padStart(2, '0');
       return () => ScrollTrigger.refresh();
     });
 
-    gsap.utils.toArray<HTMLElement>('[data-stack-card] .stack-media img').forEach((img) => {
-      gsap.fromTo(
-        img,
-        { scale: 1.15 },
-        { scale: 1, ease: 'none', scrollTrigger: { trigger: img, start: 'top bottom', end: 'center center', scrub: true } },
-      );
+    // Zoom-out of the cover while the page scrolls. Not on phones: there the cards sit in a
+    // horizontal carousel and every cover zooming with the vertical scroll looked like a bug.
+    mm.add('(min-width: 768px)', () => {
+      gsap.utils.toArray<HTMLElement>('[data-stack-card] .stack-media img').forEach((img) => {
+        gsap.fromTo(
+          img,
+          { scale: 1.15 },
+          { scale: 1, ease: 'none', scrollTrigger: { trigger: img, start: 'top bottom', end: 'center center', scrub: true } },
+        );
+      });
     });
   }
 </script>

@@ -100,7 +100,9 @@ function initReveals() {
    --------------------------------------------------------- */
 function initScrubWords() {
   document.querySelectorAll<HTMLElement>('[data-scrub-words]').forEach((el) => {
-    const split = SplitText.create(el, { type: 'words', wordsClass: 'scrub-word' });
+    // The markup already pairs the element with a screen-reader copy, so SplitText
+    // must not add its own aria-label (not allowed on a generic span/p).
+    const split = SplitText.create(el, { type: 'words', wordsClass: 'scrub-word', aria: 'none' });
     gsap.fromTo(
       split.words,
       { opacity: 0.14 },

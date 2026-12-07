@@ -20,9 +20,10 @@ const items = [
 
 <header class="nav" data-nav>
   <div class="nav-inner container">
-    <a class="brand" href={home ? '#top' : '/'} aria-label="Filippo Vicentini — home" data-magnetic="0.3">
+    <a class="brand" href={home ? '#top' : '/'} data-magnetic="0.3">
       <span class="brand-mark">fv<span class="dot">.</span></span>
-      <span class="brand-status mono"><i aria-hidden="true"></i>Verona, IT · <time data-clock>--:--</time></span>
+      <span class="sr-only">Filippo Vicentini, home</span>
+      <span class="brand-status mono" aria-hidden="true"><i></i>Verona, IT · <time data-clock>--:--</time></span>
     </a>
 
     <nav class="nav-links" aria-label="Main">
@@ -39,7 +40,8 @@ const items = [
     </nav>
 
     <div class="nav-actions">
-      <button class="nav-k" type="button" data-palette-open aria-label="Open command palette">
+      <button class="nav-k" type="button" data-palette-open>
+        <span class="sr-only">Open command palette</span>
         <kbd data-mod-key>⌘</kbd><kbd>K</kbd>
       </button>
       <a class="btn nav-cta" href={`mailto:${profile.email}`} data-magnetic="0.25">

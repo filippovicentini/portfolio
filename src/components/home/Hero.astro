@@ -1,6 +1,13 @@
 ---
 import Icon from '../Icon.astro';
 import { profile } from '../../data/site';
+
+// The title is split into letters here, not by SplitText, so its entrance runs in CSS
+// from the first paint instead of waiting for the motion bundle and the fonts (LCP).
+let charIndex = 0;
+const titleLines = [[...profile.first], [...profile.last, '.']].map((chars) =>
+  chars.map((char) => ({ char, i: charIndex++ })),
+);
 ---
 
 <section class="hero" data-hero aria-labelledby="hero-title">
@@ -10,19 +17,32 @@ import { profile } from '../../data/site';
   <div class="hero-shade" aria-hidden="true"></div>
 
   <div class="container hero-inner" data-hero-content>
-    <p class="hero-role mono" data-reveal data-delay="0.1">
+    <p class="hero-role mono hero-in" style="--d: 0.1s">
       <span class="hero-pulse" aria-hidden="true"></span>{profile.role}
     </p>
 
-    <h1 id="hero-title" class="hero-name" data-split="chars" data-split-now data-delay="0.15">
-      {profile.first}<br />{profile.last}<span class="dot">.</span>
+    <h1 id="hero-title" class="hero-name">
+      <span class="sr-only">{profile.first} {profile.last}</span>
+      <span aria-hidden="true">
+        {
+          titleLines.map((line) => (
+            <span class="hero-line">
+              {line.map(({ char, i }) => (
+                <span class:list={['hero-char', { dot: char === '.' }]} style={`--i: ${i}`}>
+                  {char}
+                </span>
+              ))}
+            </span>
+          ))
+        }
+      </span>
     </h1>
 
     <div class="hero-grid">
-      <p class="hero-statement" data-reveal data-delay="0.55">
+      <p class="hero-statement hero-in" style="--d: 0.2s; --dur: 0.6s">
         Applied AI for real<br /><span class="gradient-text">industrial and business problems.</span>
       </p>
-      <div class="hero-side" data-reveal data-delay="0.7">
+      <div class="hero-side hero-in" style="--d: 0.7s">
         <ul class="hero-focus mono" aria-label="Focus areas">
           <li>Computer Vision</li>
           <li>Generative AI</li>
@@ -40,7 +60,7 @@ import { profile } from '../../data/site';
     </div>
   </div>
 
-  <div class="container hero-foot mono" data-reveal data-delay="0.9">
+  <div class="container hero-foot mono hero-in" style="--d: 0.9s">
     <span class="hero-loc"><Icon name="pin" size={14} />{profile.location}</span>
     <a class="hero-scroll" href="#about" aria-label="Scroll to about">
       <span class="hero-scroll-line" aria-hidden="true"></span>
@@ -174,6 +194,42 @@ import { profile } from '../../data/site';
     letter-spacing: -0.065em;
     line-height: 0.84;
     margin-left: -0.05em;
+  }
+
+  /* Entrance in CSS: same values as the old GSAP version
+     (expo.out, chars from yPercent 115 / rotate 6°, 0.035s stagger; blocks from y 48 + blur). */
+  .hero-line {
+    display: block;
+    overflow: clip;
+    padding-bottom: 0.08em;
+    margin-bottom: -0.08em;
+  }
+  .hero-char {
+    display: inline-block;
+    animation: hero-char 1.25s cubic-bezier(0.16, 1, 0.3, 1) calc(0.15s + var(--i) * 0.035s) backwards;
+  }
+  .hero-in {
+    /* The statement is the LCP element: Chrome records it only when its entrance ends,
+       so it uses a shorter, earlier entrance (--dur 0.6s, --d 0.2s). */
+    animation: hero-in var(--dur, 1.2s) cubic-bezier(0.16, 1, 0.3, 1) var(--d, 0s) backwards;
+  }
+  @keyframes hero-char {
+    from {
+      transform: translateY(115%) rotate(6deg);
+    }
+  }
+  @keyframes hero-in {
+    from {
+      opacity: 0;
+      transform: translateY(48px);
+      filter: blur(8px);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hero-char,
+    .hero-in {
+      animation: none;
+    }
   }
   .hero-grid {
     display: grid;

@@ -25,7 +25,10 @@ import { profile, stats } from '../../data/site';
 
       <div class="about-copy">
         <h2 id="about-title" class="sr-only">About me</h2>
-        <p class="about-manifesto" data-scrub-words>{profile.intro}</p>
+        <p class="about-manifesto">
+          <span class="sr-only">{profile.intro}</span>
+          <span class="about-manifesto-words" aria-hidden="true" data-scrub-words>{profile.intro}</span>
+        </p>
         <p class="about-note" data-reveal>
           I care about the whole path: from messy operational data to a model that is measurable, explainable and actually used inside a real process.
         </p>
@@ -102,6 +105,9 @@ import { profile, stats } from '../../data/site';
     font-weight: 550;
     letter-spacing: -0.04em;
     line-height: 1.12;
+  }
+  .about-manifesto-words {
+    display: block;
   }
   .about-note {
     max-width: 48ch;

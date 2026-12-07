@@ -87,6 +87,7 @@ Filippo ha deciso il 2026-12-07 di **non** aggiungere `core-web-vitals`, `best-p
   - le interazioni toccate dalla modifica (⌘K, menu, link).
 - Le anteprime `*.filippo-vicentini.pages.dev` sono dietro Cloudflare Access: da browser automatico non si aprono. Usare il preview locale.
 - Il plugin si attiva solo all'avvio di una sessione. Se i suoi strumenti non ci sono, dirlo a Filippo e nel frattempo usare il ripiego qui sotto, senza fingere di aver usato il plugin.
+- `enabledPlugins` in `.claude/settings.json` **non basta**: il plugin va anche installato per questa cartella (`claude plugin install chrome-devtools-mcp@claude-plugins-official --scope project`, fatto il 2026-12-07). Se gli strumenti mancano dopo un riavvio, controllare che `~/.claude/plugins/installed_plugins.json` abbia una voce con il `projectPath` di questo progetto.
 
 **Ripiego, senza plugin:** `puppeteer-core` (installato nella scratchpad, non nel progetto) con `executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'`:
 
@@ -116,6 +117,18 @@ _Ultimo aggiornamento: 2026-12-07_
   - Le anteprime sono protette da **Cloudflare Access** (302 verso `filippo-vicentini-pages.cloudflareaccess.com`): solo Filippo può vederle dopo il login, Claude no. Per verifiche visive Claude usa il preview locale.
 - [x] Filippo ha visto l'anteprima: "mi piace". Pubblicato subito: `redesign-neural` unito a `main` (fast-forward) il 2026-12-07.
 - Nota: il sito attuale in produzione risponde 200 con la homepage agli URL inesistenti. Il nuovo sito ha `404.astro`.
+- **Audit del 2026-12-07** (Lighthouse e trace con chrome-devtools-mcp sul preview locale). Punteggi iniziali della home: A11y 92, Best Practices 100, SEO 100, Agentic 50.
+- **Correzioni sul ramo `audit-fixes`** (2026-12-07, non ancora committate):
+  - canonical e `og:url` della home puntavano a `/index`, che fa un redirect 308. Bug presente anche in produzione. Corretto in `Base.astro`;
+  - `aria-label` sul manifesto: ora testo `sr-only` più copia animata `aria-hidden`, con SplitText `aria: 'none'`;
+  - logo "fv." e pulsante ⌘K: testo `sr-only` al posto di `aria-label`;
+  - preload dei due font Geist;
+  - ingresso della hero in CSS, con il titolo diviso in lettere da Astro: non aspetta più JS e font. Filippo ha scelto un ingresso più rapido per "Applied AI for real…" (0,2 s di attesa, 0,6 s di durata), perché è l'elemento LCP e Chrome lo misura solo alla fine dell'animazione.
+  - Risultati: home A11y 96, Agentic 100. LCP desktop a freddo con mediana 1,8 s (prima 2,4 s). Mobile con throttling 7,5 s (prima 7,9 s).
+- [ ] Ancora aperti dopo l'audit:
+  - LCP mobile con throttling: il limite ora è il thread principale (primo layout circa 2,7 s, avvio di motion.js e Hero circa 2,3 s con CPU 4×);
+  - contrasto 1,35:1 delle parole del manifesto non ancora "accese" (opacità 0,14): decisione estetica di Filippo;
+  - header HSTS e frame-ancestors, avviso deprecazione `THREE.Clock`, input della palette senza `name`, copertina di Processing Times troppo grande su mobile.
 - [ ] Filippo ha detto che "c'è qualcosa da migliorare": raccogliere i suoi feedback.
 - [ ] Far approvare a Filippo le frasi nuove che non erano nel vecchio sito:
   - nota sotto il manifesto ("I care about the whole path…") in `About.astro`;

@@ -130,7 +130,7 @@ _Ultimo aggiornamento: 2026-12-07_
   - contrasto 1,35:1 delle parole del manifesto non ancora "accese" (opacità 0,14): decisione estetica di Filippo;
   - header HSTS e frame-ancestors, avviso deprecazione `THREE.Clock`, input della palette senza `name`, copertina di Processing Times troppo grande su mobile.
 - [ ] Filippo ha detto che "c'è qualcosa da migliorare": raccogliere i suoi feedback.
-- **2026-12-07 — Homepage più minimal** sul ramo `minimal-desktop`, su richiesta di Filippo ("su PC troppe scritte inutili"). Tagli scelti da lui, validi per tutti i dispositivi:
+- **2026-12-07 — Homepage più minimal** sul ramo `minimal-desktop` (commit `a85d000`, unito a `main` e online il 2026-12-07), su richiesta di Filippo ("su PC troppe scritte inutili"). Tagli scelti da lui, validi per tutti i dispositivi:
   - via i sottotitoli accanto ai titoli di Work, Experience, Skills ed Education, e la nota "I care about the whole path…" in About;
   - Experience: i riquadri delle aree di lavoro sono diventati chip con i soli titoli; via il riquadro "Selected work project";
   - Skills: le card mostrano solo titolo e strumenti (via numero, chiave, verbi, descrizione e link "Proof"); via la barra "Core foundation";
@@ -138,6 +138,14 @@ _Ultimo aggiornamento: 2026-12-07_
   - Filippo **non** ha voluto togliere: gli extra della hero (lista focus, riga in basso, orologio nella barra), il marquee e le descrizioni delle lauree in Education. Non riproporli.
   - In `site.ts` restano i campi non più mostrati (`foundation`, `key`/`verbs`/`body`/`proof` delle skills, `body` e `project` delle esperienze), così si possono ripristinare.
   - Homepage desktop: da circa 11.900 a 10.600 px, da circa 1.130 a 820 parole.
+- **2026-12-07 — Homepage compatta su smartphone** sul ramo `mobile-compact`, su richiesta di Filippo ("troppa roba, troppo lungo"). Solo sotto i 768 px; tablet e desktop invariati, stesso markup:
+  - Work: le 4 card in evidenza diventano un carosello a scorrimento con immagine, titolo e link, più i puntini di posizione (script in `Work.astro`). Sopra i 768 px resta l'effetto "carte impilate" di GSAP;
+  - Skills: carosello a scorrimento;
+  - Education: lauree senza descrizione e senza testo della tesi (resta il link); certificazioni come righe semplici;
+  - About: niente foto. Un `<picture>` con una sorgente vuota sotto i 768 px evita anche il download (il `loading="lazy"` da solo non bastava);
+  - `--section` a 3,5rem sotto i 768 px (vale anche per le pagine progetto).
+  - Risultato a 390 px: da 13,9 a 7,8 schermate.
+  - Filippo non ha scelto la griglia 2×2 per i numeri di About.
 - [ ] Far approvare a Filippo le frasi nuove che non erano nel vecchio sito:
   - testo contatti ("Open to conversations…") in `Footer.astro`;
   - testi della pagina 404.

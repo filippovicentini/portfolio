@@ -72,6 +72,9 @@ const pad = (n: number) => String(n).padStart(2, '0');
         ))
       }
     </ol>
+    <div class="stack-dots" aria-hidden="true" data-stack-dots>
+      {featured.map((_, i) => <span class:list={{ 'is-active': i === 0 }} />)}
+    </div>
 
     <div class="more">
       <div class="more-head">
@@ -103,6 +106,26 @@ const pad = (n: number) => String(n).padStart(2, '0');
 
 <script>
   import { gsap, ScrollTrigger, reduced } from '../../scripts/motion';
+
+  // Phones: the featured cards become a swipe carousel; keep the dots in sync.
+  const stack = document.querySelector<HTMLElement>('[data-stack]');
+  const dots = document.querySelectorAll<HTMLElement>('[data-stack-dots] span');
+  if (stack && dots.length) {
+    let frame = 0;
+    stack.addEventListener(
+      'scroll',
+      () => {
+        cancelAnimationFrame(frame);
+        frame = requestAnimationFrame(() => {
+          const items = stack.children;
+          const step = items.length > 1 ? (items[1] as HTMLElement).offsetLeft - (items[0] as HTMLElement).offsetLeft : 1;
+          const active = Math.round(stack.scrollLeft / step);
+          dots.forEach((d, i) => d.classList.toggle('is-active', i === active));
+        });
+      },
+      { passive: true },
+    );
+  }
 
   // As each card is covered by the next one, push it back in depth.
   if (!reduced) {
@@ -339,6 +362,76 @@ const pad = (n: number) => String(n).padStart(2, '0');
     .stack-media {
       aspect-ratio: 16 / 10;
       min-height: 0;
+    }
+  }
+
+  /* Phones: swipe carousel with compact cards (image, title, link) */
+  .stack-dots {
+    display: none;
+  }
+  @media (max-width: 767px) {
+    .stack {
+      display: flex;
+      gap: 0.75rem;
+      margin-inline: calc(var(--pad) * -1);
+      padding-inline: var(--pad);
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scroll-padding-inline: var(--pad);
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+    }
+    .stack::-webkit-scrollbar {
+      display: none;
+    }
+    .stack-item {
+      flex: 0 0 86%;
+      scroll-snap-align: start;
+    }
+    .stack-card {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+    }
+    .stack-media {
+      order: -1;
+      margin: 0.6rem 0.6rem 0;
+    }
+    .stack-info {
+      flex: 1;
+      gap: 1rem;
+      padding: 1.25rem 1.25rem 1.1rem;
+    }
+    .stack-info h3 {
+      font-size: 1.5rem;
+    }
+    .stack-top,
+    .stack-summary,
+    .stack-tags {
+      display: none;
+    }
+    .stack-foot {
+      padding-top: 1rem;
+    }
+    .stack-dots {
+      display: flex;
+      justify-content: center;
+      gap: 0.5rem;
+      margin-top: 1.25rem;
+    }
+    .stack-dots span {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--line-2);
+      transition:
+        width 0.3s var(--ease),
+        background-color 0.3s;
+    }
+    .stack-dots span.is-active {
+      width: 18px;
+      border-radius: 3px;
+      background: var(--accent-2);
     }
   }
 

@@ -40,6 +40,12 @@
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --nav-h: 76px;
 }
+/* Phones: tighter vertical rhythm between sections (desktop unchanged). */
+@media (max-width: 767px) {
+  :root {
+    --section: 3.5rem;
+  }
+}
 
 /* =========================================================
    Base

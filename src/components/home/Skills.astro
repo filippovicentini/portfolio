@@ -110,6 +110,33 @@ import { skills, additionalTools, languages } from '../../data/site';
     font-size: 0.75rem;
   }
 
+  /* Phones: the cards scroll sideways instead of stacking */
+  @media (max-width: 767px) {
+    .bento {
+      display: flex;
+      gap: 0.75rem;
+      margin-inline: calc(var(--pad) * -1);
+      padding-inline: var(--pad);
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scroll-padding-inline: var(--pad);
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+    }
+    .bento::-webkit-scrollbar {
+      display: none;
+    }
+    .skill {
+      flex: 0 0 82%;
+      gap: 0.75rem;
+      padding: 1.4rem;
+      scroll-snap-align: start;
+    }
+    .skill h3 {
+      font-size: 1.45rem;
+    }
+  }
+
   .skills-extra {
     display: grid;
     gap: 1rem;

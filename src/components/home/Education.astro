@@ -241,4 +241,59 @@ import { education, certifications } from '../../data/site';
     color: var(--accent-2);
     transform: translate(3px, -3px);
   }
+
+  /* Phones: degrees show title, school, years, grade and the thesis link;
+     certifications become simple rows. Desktop keeps the full text. */
+  @media (max-width: 767px) {
+    .degree {
+      gap: 1rem;
+      padding: 1.25rem;
+    }
+    .degree-main {
+      grid-template-columns: 1fr auto;
+      align-items: end;
+      gap: 1rem;
+    }
+    .degree h3 {
+      font-size: 1.5rem;
+    }
+    .degree-summary,
+    .degree-grade .mono,
+    .degree-thesis .mono,
+    .degree-thesis p {
+      display: none;
+    }
+    .degree-grade {
+      justify-items: end;
+      text-align: right;
+    }
+    .degree-grade strong {
+      font-size: 2rem;
+    }
+    .degree-thesis {
+      padding-top: 0.9rem;
+    }
+    .degree-thesis .link-arrow {
+      margin-top: 0;
+    }
+    .degree-thesis:not(:has(a)) {
+      display: none;
+    }
+    .certs {
+      gap: 0.75rem;
+      padding: 1.25rem;
+    }
+    .certs-intro,
+    .cert p,
+    .cert-foot {
+      display: none;
+    }
+    .cert {
+      gap: 0.4rem;
+      padding: 1rem 1.1rem;
+    }
+    .cert h3 {
+      font-size: 1.05rem;
+    }
+  }
 </style>

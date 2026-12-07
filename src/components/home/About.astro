@@ -9,14 +9,18 @@ import { profile, stats } from '../../data/site';
     <p class="eyebrow mono" data-reveal>About</p>
     <div class="about-grid">
       <figure class="about-portrait" data-wipe data-tilt="5" data-cursor="Hi!">
-        <Image
-          src={portrait}
-          alt="Portrait of Filippo Vicentini"
-          widths={[360, 560, 820]}
-          sizes="(min-width: 960px) 34vw, 90vw"
-          loading="lazy"
-          data-parallax="6"
-        />
+        <picture>
+          {/* Hidden on phones: an empty 1px source there keeps the portrait from downloading. */}
+          <source media="(max-width: 767px)" srcset="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" />
+          <Image
+            src={portrait}
+            alt="Portrait of Filippo Vicentini"
+            widths={[360, 560, 820]}
+            sizes="(min-width: 960px) 34vw, 90vw"
+            loading="lazy"
+            data-parallax="6"
+          />
+        </picture>
         <figcaption class="mono">
           <span>M.Sc. Data Science</span>
           <span>B.Sc. Applied Mathematics</span>
@@ -59,6 +63,15 @@ import { profile, stats } from '../../data/site';
     .about-grid {
       grid-template-columns: minmax(280px, 0.75fr) 1.5fr;
     }
+  }
+  /* Phones: no portrait, the manifesto opens the section (lazy image is never fetched) */
+  @media (max-width: 767px) {
+    .about-portrait {
+      display: none;
+    }
+  }
+  .about-portrait picture {
+    display: contents;
   }
   .about-portrait {
     position: relative;

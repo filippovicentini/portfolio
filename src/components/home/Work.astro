@@ -377,6 +377,9 @@ const pad = (n: number) => String(n).padStart(2, '0');
     .stack {
       display: flex;
       gap: 0.75rem;
+      /* Scroll containers stop touch-action inheritance: repeat it so quick swipes
+         are never read as a double-tap zoom on iPhone. */
+      touch-action: manipulation;
       margin-inline: calc(var(--pad) * -1);
       padding-inline: var(--pad);
       overflow-x: auto;

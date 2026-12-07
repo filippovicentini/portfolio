@@ -60,6 +60,9 @@ html {
   background: var(--bg);
   color-scheme: dark;
   -webkit-text-size-adjust: 100%;
+  /* No double-tap zoom: on iPhone, quick swipes on the carousels were read as a double tap
+     and Safari zoomed into the card. Pinch zoom still works. */
+  touch-action: manipulation;
   scroll-padding-top: calc(var(--nav-h) + 24px);
 }
 

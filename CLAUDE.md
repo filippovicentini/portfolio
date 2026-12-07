@@ -89,6 +89,8 @@ Filippo ha deciso il 2026-12-07 di **non** aggiungere `core-web-vitals`, `best-p
 - Il plugin si attiva solo all'avvio di una sessione. Se i suoi strumenti non ci sono, dirlo a Filippo e nel frattempo usare il ripiego qui sotto, senza fingere di aver usato il plugin.
 - `enabledPlugins` in `.claude/settings.json` **non basta**: il plugin va anche installato per questa cartella (`claude plugin install chrome-devtools-mcp@claude-plugins-official --scope project`, fatto il 2026-12-07). Se gli strumenti mancano dopo un riavvio, controllare che `~/.claude/plugins/installed_plugins.json` abbia una voce con il `projectPath` di questo progetto.
 
+**Safari/iPhone:** Chrome non riproduce i comportamenti di Safari. Per controllarli usare Playwright con WebKit nella scratchpad (`npm i playwright-core`, `npx playwright-core install webkit`, profilo `devices['iPhone 15']`). I gesti del browser (doppio tocco, zoom) però si vedono solo sul telefono vero.
+
 **Ripiego, senza plugin:** `puppeteer-core` (installato nella scratchpad, non nel progetto) con `executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'`:
 
 - `--disable-webgl` per screenshot veloci;
@@ -146,6 +148,7 @@ _Ultimo aggiornamento: 2026-12-07_
   - `--section` a 3,5rem sotto i 768 px (vale anche per le pagine progetto).
   - Risultato a 390 px: da 13,9 a 7,8 schermate.
   - Filippo non ha scelto la griglia 2×2 per i numeri di About.
+  - Bug segnalato da Filippo su iPhone/Safari: "la card si ingrandisce mentre sposto le card". Non si riproduce né in Chrome né in WebKit automatizzato. Causa più probabile: lo zoom col doppio tocco di Safari, perché gli swipe rapidi vengono letti come doppio tocco. Soluzione: `touch-action: manipulation` su `html` e sui caroselli `.stack` e `.bento` (`touch-action` non si eredita oltre un contenitore scorrevole). Prima era stato tolto anche lo zoom GSAP delle copertine sotto i 768 px. **Da confermare sul telefono di Filippo.**
 - [ ] Far approvare a Filippo le frasi nuove che non erano nel vecchio sito:
   - testo contatti ("Open to conversations…") in `Footer.astro`;
   - testi della pagina 404.

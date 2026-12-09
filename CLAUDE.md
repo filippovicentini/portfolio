@@ -177,7 +177,14 @@ _Ultimo aggiornamento: 2026-12-09_
   - bug trovato e corretto nei test: su smartphone il tocco fuori dall'immagine chiudeva il lightbox e il clic che segue il tocco apriva la figura sotto. Ora si chiude sull'evento `click` dello stage;
   - testato in Chromium con tocchi multipli simulati (CDP) e Ctrl+rotellina. I gesti Safari (trackpad Mac, iPhone) **non** sono testati qui.
   - Online il 2026-12-09 (commit `ee4ccc0`, insieme alla rimozione delle copertine). **Confermato da Filippo: "funziona".**
-- **2026-12-09 — Hero più vicina all'header su smartphone**, su segnalazione di Filippo ("troppo staccata"). Sotto i 768 px la hero non è più alta quanto lo schermo con il contenuto in basso: il contenuto parte a `--nav-h + 1.75rem` e la hero è alta quanto il contenuto. Prima lo spazio vuoto sotto l'header cresceva con l'altezza del telefono (circa 100 px su iPhone 13, oltre 230 su 15 Pro Max). Ora sotto la hero si vede l'inizio del marquee. Tablet e desktop invariati.
+- **2026-12-09 — Hero più vicina all'header su smartphone**, su segnalazione di Filippo ("troppo staccata"). Sotto i 768 px la hero non è più alta quanto lo schermo con il contenuto in basso: il contenuto parte a `--nav-h + 1.75rem` e la hero è alta quanto il contenuto. Prima lo spazio vuoto sotto l'header cresceva con l'altezza del telefono (circa 100 px su iPhone 13, oltre 230 su 15 Pro Max). Ora sotto la hero si vede l'inizio del marquee. Tablet e desktop invariati. Online (commit `556027c`); **Filippo: "mi piace"**.
+- **2026-12-09 — Education come wallet stile iPhone su smartphone**, su richiesta di Filippo (sostituisce le tessere "bento" del 2026-12-07). Solo sotto i 768 px, stesso markup, desktop invariato:
+  - le 4 card (2 lauree + 2 certificazioni) sono impilate: di ognuna si vede la fascia in alto (ente, date, titolo), la magistrale con il 110/110 è davanti e intera. Ordine dall'alto: certificazione più recente, l'altra certificazione, triennale, magistrale (`--o` in `Education.astro`). Ogni card ha il suo colore (`--ch`);
+  - un tocco su una card la porta in cima, intera; le altre scendono in una pila stretta sotto. Un tocco sulla pila o sulla card aperta (fuori dai link) richiude. I link (Coursera, tesi) funzionano solo sulla card aperta;
+  - la classe `.is-wallet` la aggiunge lo script: senza JS resta il layout normale e niente resta coperto;
+  - posizione con `top`/`left`/`right`, non con transform: il reveal di GSAP scrive `transform` e azzera anche `translate` e `scale` (scoperto nei test: le card finivano tutte sovrapposte);
+  - bug trovato nei test e corretto: toccare una card chiusa dava il focus al link, il gestore per la tastiera (`focusin`) apriva la card e lo stesso tocco apriva Coursera. Ora `focusin` agisce solo con `:focus-visible` (tastiera);
+  - sezione a 390 px: wallet alto circa 405 px chiuso e 294 px con una card aperta.
 - [ ] Far approvare a Filippo le frasi nuove che non erano nel vecchio sito:
   - testo contatti ("Open to conversations…") in `Footer.astro`;
   - testi della pagina 404.

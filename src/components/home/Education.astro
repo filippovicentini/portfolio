@@ -1,6 +1,14 @@
 ---
 import Icon from '../Icon.astro';
 import { education, certifications } from '../../data/site';
+
+// Phones: the four cards become a wallet. --o is a card's place in the stack, top to bottom:
+// newest certification first, the master's degree last (in front, fully visible). --ch is its hue.
+const nCards = education.length + certifications.length;
+const degreeOrder = (i: number) => certifications.length + (education.length - 1 - i);
+const certOrder = (j: number) => certifications.length - 1 - j;
+const degreeHue = [232, 262];
+const certHue = [196, 172];
 ---
 
 <section class="section education" id="education" aria-labelledby="edu-title">
@@ -10,11 +18,16 @@ import { education, certifications } from '../../data/site';
       <h2 id="edu-title" data-split>Academic foundations. <em>Applied AI learning.</em></h2>
     </header>
 
-    <div class="edu-grid">
+    <div class="edu-grid" style={`--n: ${nCards}`} data-wallet>
       <ol class="degrees">
         {
           education.map((d, i) => (
-            <li class:list={['degree', { 'degree--featured': i === 0 }]} data-reveal>
+            <li
+              class:list={['degree', { 'degree--featured': i === 0 }]}
+              style={`--o: ${degreeOrder(i)}; --ch: ${degreeHue[i % degreeHue.length]}`}
+              data-card
+              data-reveal
+            >
               <div class="degree-top mono">
                 <span>{d.period}</span>
                 <span>{d.school}</span>
@@ -49,8 +62,8 @@ import { education, certifications } from '../../data/site';
         <p class="certs-intro" data-reveal>Focused learning in Generative AI, agentic workflows and RAG systems.</p>
         <ul data-reveal-stagger>
           {
-            certifications.map((c) => (
-              <li>
+            certifications.map((c, j) => (
+              <li style={`--o: ${certOrder(j)}; --ch: ${certHue[j % certHue.length]}`} data-card>
                 <a class="cert" href={c.url} target="_blank" rel="noreferrer" data-spotlight>
                   <div class="cert-top mono">
                     <span>{c.issuer}</span>
@@ -71,6 +84,78 @@ import { education, certifications } from '../../data/site';
     </div>
   </div>
 </section>
+
+<script>
+  // Phones: Wallet-style stack. The script adds .is-wallet itself, so without JS the cards
+  // keep the plain layout and nothing stays covered.
+  const wallet = document.querySelector<HTMLElement>('[data-wallet]');
+  if (wallet) {
+    const phone = window.matchMedia('(max-width: 767px)');
+    const cards = [...wallet.querySelectorAll<HTMLElement>('[data-card]')].sort(
+      (a, b) => Number(a.style.getPropertyValue('--o')) - Number(b.style.getPropertyValue('--o')),
+    );
+    let open: HTMLElement | null = null;
+
+    const layout = () => {
+      wallet.classList.toggle('has-open', !!open);
+      let k = 0;
+      const rest = cards.length - 1;
+      cards.forEach((card) => {
+        card.classList.toggle('is-open', card === open);
+        if (!open) {
+          card.style.removeProperty('--y');
+          card.style.removeProperty('--inset');
+        } else if (card === open) {
+          card.style.setProperty('--y', '0px');
+          card.style.setProperty('--inset', '0px');
+        } else {
+          // The others drop into a short pile under the open card; the front one is the widest.
+          card.style.setProperty('--y', `calc(var(--card-h) + 14px + ${k * 10}px)`);
+          card.style.setProperty('--inset', `${(rest - 1 - k) * 8}px`);
+          k++;
+        }
+      });
+    };
+
+    const setMode = () => {
+      wallet.classList.toggle('is-wallet', phone.matches);
+      open = null;
+      layout();
+    };
+    setMode();
+    phone.addEventListener('change', setMode);
+
+    wallet.addEventListener('click', (e) => {
+      if (!wallet.classList.contains('is-wallet')) return;
+      const card = (e.target as Element).closest<HTMLElement>('[data-card]');
+      if (!card) return;
+      const onLink = !!(e.target as Element).closest('a');
+      if (card === open) {
+        // Links work only on the open card; a tap elsewhere on it puts it back.
+        if (onLink) return;
+        open = null;
+      } else {
+        // A tap on a closed card opens it (and never follows its link);
+        // a tap on the pile under an open card closes it.
+        e.preventDefault();
+        open = open ? null : card;
+      }
+      layout();
+    });
+
+    // Keyboard: tabbing to a link in a covered card brings that card forward.
+    wallet.addEventListener('focusin', (e) => {
+      // Only keyboard focus: a tap also focuses the link, and opening the card here would
+      // let that same tap follow the link.
+      if (!wallet.classList.contains('is-wallet') || !(e.target as Element).matches(':focus-visible')) return;
+      const card = (e.target as Element).closest<HTMLElement>('[data-card]');
+      if (card && card !== open) {
+        open = card;
+        layout();
+      }
+    });
+  }
+</script>
 
 <style>
   .edu-grid {
@@ -354,6 +439,144 @@ import { education, certifications } from '../../data/site';
       justify-content: flex-end;
       margin-top: auto;
       color: var(--accent-2);
+    }
+
+    /* ---------------------------------------------------------
+       Wallet (phones, once the script has added .is-wallet).
+       Cards are stacked at --o * --strip; each shows its top strip,
+       the last one is whole. Position uses top / left / right, not transforms:
+       GSAP's reveal owns transform and also resets translate and scale.
+       --------------------------------------------------------- */
+    .edu-grid.is-wallet {
+      --card-h: 13rem;
+      --strip: 4.1rem;
+      position: relative;
+      display: block;
+      height: calc(var(--card-h) + (var(--n) - 1) * var(--strip));
+      transition: height 0.55s var(--ease);
+    }
+    .edu-grid.is-wallet.has-open {
+      height: calc(var(--card-h) + 14px + (var(--n) - 2) * 10px + 3.25rem);
+    }
+    .is-wallet .certs-label {
+      display: none;
+    }
+    .is-wallet [data-card] {
+      position: absolute;
+      top: var(--y, calc(var(--o) * var(--strip)));
+      left: var(--inset, 0px);
+      right: var(--inset, 0px);
+      z-index: var(--o);
+      display: flex;
+      flex-direction: column;
+      height: var(--card-h);
+      overflow: hidden;
+      padding: 1rem 1.15rem 1.1rem;
+      border: 1px solid hsl(var(--ch) 80% 78% / 0.22);
+      border-radius: 18px;
+      background:
+        radial-gradient(120% 90% at 100% 0%, hsl(var(--ch) 90% 68% / 0.32), transparent 60%),
+        linear-gradient(160deg, hsl(var(--ch) 42% 21%), hsl(var(--ch) 48% 9%));
+      box-shadow:
+        0 -10px 26px -12px rgba(0, 0, 0, 0.85),
+        inset 0 1px 0 hsl(var(--ch) 90% 85% / 0.12);
+      cursor: pointer;
+      transition:
+        top 0.55s var(--ease),
+        left 0.55s var(--ease),
+        right 0.55s var(--ease);
+      -webkit-tap-highlight-color: transparent;
+    }
+    .is-wallet [data-card].is-open {
+      z-index: 20;
+      cursor: default;
+    }
+
+    /* Degree cards */
+    .is-wallet .degree {
+      gap: 0;
+    }
+    .is-wallet .degree-top,
+    .is-wallet .cert-top {
+      flex-direction: row;
+      justify-content: space-between;
+      align-items: baseline;
+      color: hsl(var(--ch) 40% 82% / 0.8);
+      font-size: 0.625rem;
+    }
+    .is-wallet .degree-main {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      align-items: stretch;
+      justify-content: space-between;
+      margin-top: 0.4rem;
+    }
+    .is-wallet .degree h3,
+    .is-wallet .degree--featured h3 {
+      font-size: 1.3rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .is-wallet .degree-grade,
+    .is-wallet .degree--featured .degree-grade {
+      display: flex;
+      align-items: baseline;
+      justify-items: start;
+      gap: 0.6rem;
+      text-align: left;
+    }
+    .is-wallet .degree-grade strong,
+    .is-wallet .degree--featured .degree-grade strong {
+      font-size: 3rem;
+    }
+    .is-wallet .degree-thesis {
+      margin-top: 0.35rem;
+      padding: 0;
+      border: 0;
+    }
+    .is-wallet .degree-thesis .link-arrow {
+      font-size: 0.8125rem;
+    }
+
+    /* Certification cards: the link fills the card. */
+    .is-wallet .cert {
+      flex: 1;
+      gap: 0;
+      padding: 0;
+      border: 0;
+      border-radius: 0;
+      background: none;
+      transform: none;
+    }
+    .is-wallet .cert h3 {
+      display: -webkit-box;
+      margin-top: 0.4rem;
+      overflow: hidden;
+      font-size: 1.3rem;
+      line-height: 1.15;
+      letter-spacing: -0.03em;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+    }
+    .is-wallet .cert-foot {
+      justify-content: space-between;
+      color: hsl(var(--ch) 90% 75%);
+    }
+    .is-wallet .cert-foot span {
+      display: inline;
+      color: hsl(var(--ch) 40% 82% / 0.7);
+    }
+    /* In a closed card's strip the title is one line, cut with an ellipsis. */
+    .is-wallet [data-card]:not(.is-open) .cert h3 {
+      display: block;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+    /* On a covered card the link is inert: the tap opens the card instead. */
+    .is-wallet [data-card]:not(.is-open) a {
+      cursor: pointer;
     }
   }
 </style>

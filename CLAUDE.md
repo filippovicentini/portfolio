@@ -205,6 +205,7 @@ _Ultimo aggiornamento: 2026-12-09_
   - l'SVG delle linee è figlio diretto della lista con `data-reveal-stagger`: la regola globale `.js [data-reveal-stagger] > * { opacity: 0 }` lo nascondeva (scoperto nei test); il suo stile ora forza `opacity: 1`;
   - senza JS resta la griglia (desktop) o il carosello (smartphone) di prima. Con `prefers-reduced-motion` niente ingresso animato né impulsi;
   - altezza a 390 px: neurone 300 px più frecce; sezione circa 806 px (con il carosello erano circa 660 px, ma servivano 5 swipe).
+  - Online (commit `118b0bf`). **Filippo: "mi piace".**
 - [ ] Far approvare a Filippo le frasi nuove che non erano nel vecchio sito:
   - testo contatti ("Open to conversations…") in `Footer.astro`;
   - testi della pagina 404.

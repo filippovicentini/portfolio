@@ -42,7 +42,13 @@ import { skills, additionalTools, languages } from '../../data/site';
 
 <script>
   import { syncCarouselDots } from '../../scripts/carousel-dots';
-  syncCarouselDots(document.querySelector('[data-skills-track]'), document.querySelector('[data-skills-dots]'));
+  import { initSkillGraph } from '../../scripts/skill-graph';
+  import { reduced } from '../../scripts/motion';
+
+  const track = document.querySelector<HTMLElement>('[data-skills-track]');
+  syncCarouselDots(track, document.querySelector('[data-skills-dots]'));
+  // The same list becomes a graph once JS runs; without JS it stays a grid / carousel.
+  if (track) initSkillGraph(track, reduced);
 </script>
 
 <style>
@@ -199,5 +205,212 @@ import { skills, additionalTools, languages } from '../../data/site';
     .skills-extra .mono {
       font-size: 0.625rem;
     }
+  }
+
+  /* =========================================================
+     Graph mode (skill-graph.ts adds .is-graph, .is-radial / .is-neuron).
+     The <li> of each area and its tool list become display: contents,
+     so the area title and the chips are laid out directly in the graph.
+     ========================================================= */
+  .bento.is-graph {
+    position: relative;
+    overflow: visible;
+    margin-inline: 0;
+    padding-inline: 0;
+    scroll-snap-type: none;
+  }
+  .is-graph .skill,
+  .is-graph .skill-tools {
+    display: contents;
+  }
+  .is-graph .skill::before,
+  .is-graph .skill::after,
+  .is-graph .chip.graph-dup {
+    display: none;
+  }
+  .is-graph ~ .carousel-dots {
+    display: none;
+  }
+  .is-graph :global(.graph-edges) {
+    position: absolute;
+    inset: 0;
+    /* The SVG is a direct child of the list: override the global reveal rule
+       (.js [data-reveal-stagger] > * { opacity: 0 }) once the script has run. */
+    opacity: 1;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+  }
+  .is-graph :global(.graph-edges path) {
+    fill: none;
+    stroke: hsl(var(--hue) 85% 72% / 0.16);
+    stroke-width: 1;
+    transition:
+      stroke 0.35s,
+      opacity 0.35s;
+  }
+  .has-focus :global(.graph-edges path) {
+    opacity: 0.35;
+  }
+  .has-focus :global(.graph-edges path.is-on) {
+    opacity: 1;
+    stroke: hsl(var(--hue) 90% 72% / 0.9);
+    stroke-width: 1.5;
+    stroke-dasharray: 3 9;
+    animation: graph-signal 1.1s linear infinite;
+  }
+  @keyframes graph-signal {
+    to {
+      stroke-dashoffset: -24;
+    }
+  }
+
+  /* Area nodes */
+  .is-graph .skill h3 {
+    z-index: 2;
+    font-size: 1rem;
+    letter-spacing: -0.02em;
+  }
+  .is-graph :global(.graph-hub) {
+    display: block;
+    padding: 0.6rem 1.05rem;
+    border: 1px solid hsl(var(--hue) 80% 75% / 0.35);
+    border-radius: 999px;
+    background:
+      radial-gradient(120% 140% at 50% 0%, hsl(var(--hue) 90% 65% / 0.22), transparent 70%),
+      var(--bg);
+    color: var(--ink);
+    font: inherit;
+    letter-spacing: inherit;
+    white-space: nowrap;
+    cursor: pointer;
+    box-shadow: 0 0 0 0 hsl(var(--hue) 90% 65% / 0);
+    transition:
+      box-shadow 0.35s,
+      border-color 0.35s,
+      opacity 0.35s,
+      background-color 0.35s;
+  }
+  /* Dimmed nodes change colour, not opacity: they stay opaque, so edges never show through. */
+  .has-focus .skill h3:not(.is-on) :global(.graph-hub) {
+    border-color: var(--line);
+    background: var(--bg);
+    color: var(--muted);
+  }
+  .is-graph .skill h3.is-on :global(.graph-hub) {
+    border-color: hsl(var(--hue) 90% 75% / 0.9);
+    box-shadow: 0 0 28px -4px hsl(var(--hue) 90% 65% / 0.7);
+  }
+  .is-graph :global(.graph-hub:focus-visible) {
+    outline: 2px solid hsl(var(--hue) 90% 75%);
+    outline-offset: 3px;
+  }
+
+  /* Tool nodes */
+  .is-graph .chip {
+    z-index: 1;
+    background: var(--bg);
+    white-space: nowrap;
+    transition:
+      opacity 0.35s,
+      color 0.35s,
+      border-color 0.35s,
+      box-shadow 0.35s;
+  }
+  .has-focus .chip:not(.is-on) {
+    border-color: var(--line);
+    color: hsl(226 14% 42%);
+  }
+  .has-focus .chip.is-on {
+    border-color: hsl(var(--hue) 90% 75% / 0.7);
+    color: var(--ink);
+    box-shadow: 0 0 18px -6px hsl(var(--hue) 90% 65% / 0.8);
+  }
+
+  /* Radial (>= 1024px): positions come from the script. */
+  .bento.is-radial {
+    display: block;
+    margin-top: 1rem;
+  }
+  .is-radial .skill h3,
+  .is-radial .chip {
+    position: absolute;
+  }
+
+  /* Neuron (< 1024px): one area in the centre with its tools around it.
+     The other areas are only transparent (screen readers still read them). */
+  .bento.is-neuron {
+    display: block;
+    touch-action: pan-y;
+  }
+  .is-neuron .skill h3,
+  .is-neuron .chip {
+    position: absolute;
+  }
+  .is-neuron .skill h3:not(.is-on),
+  .is-neuron .chip:not(.is-on) {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .is-neuron :global(.graph-edges path:not(.is-on)) {
+    opacity: 0;
+  }
+  .is-neuron :global(.graph-hub) {
+    padding: 0.75rem 1.2rem;
+    font-size: 1.05rem;
+    cursor: default;
+  }
+
+  /* Arrows and dots under the neuron */
+  :global(.graph-nav) {
+    display: none;
+  }
+  .is-neuron + :global(.graph-nav) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    margin-top: 0.25rem;
+  }
+  :global(.graph-arrow) {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 1px solid var(--line-2);
+    border-radius: 50%;
+    color: var(--ink);
+    font-size: 1.05rem;
+    transition:
+      border-color 0.3s,
+      background-color 0.3s;
+  }
+  :global(.graph-arrow:hover) {
+    border-color: var(--accent-2);
+  }
+  :global(.graph-dots) {
+    display: flex;
+  }
+  /* Each dot is a 24px button for the finger, drawn as a small pill. */
+  :global(.graph-dot) {
+    display: grid;
+    place-items: center;
+    width: 1.5rem;
+    height: 2.75rem;
+  }
+  :global(.graph-dot)::before {
+    width: 6px;
+    height: 6px;
+    content: '';
+    border-radius: 3px;
+    background: var(--line-2);
+    transition:
+      width 0.3s var(--ease),
+      background-color 0.3s;
+  }
+  :global(.graph-dot[aria-current='true'])::before {
+    width: 18px;
+    background: var(--accent-2);
   }
 </style>

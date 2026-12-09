@@ -122,6 +122,16 @@ const titleLines = [[...profile.first], [...profile.last, '.']].map((chars) =>
     overflow: clip;
     isolation: isolate;
   }
+  /* Phones: content right under the nav with a fixed gap, hero as tall as its content.
+     Bottom-anchored in a full-height hero, every extra px of a tall phone ended up
+     between the nav and the content. */
+  @media (max-width: 767px) {
+    .hero {
+      min-height: auto;
+      justify-content: flex-start;
+      padding-top: calc(var(--nav-h) + 1.75rem);
+    }
+  }
   .hero-canvas {
     position: absolute;
     inset: 0;

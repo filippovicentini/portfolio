@@ -176,6 +176,8 @@ _Ultimo aggiornamento: 2026-12-09_
   - codice in `src/scripts/lightbox.ts`; sullo stage `touch-action: none`, così il pinch ingrandisce l'immagine e non la pagina;
   - bug trovato e corretto nei test: su smartphone il tocco fuori dall'immagine chiudeva il lightbox e il clic che segue il tocco apriva la figura sotto. Ora si chiude sull'evento `click` dello stage;
   - testato in Chromium con tocchi multipli simulati (CDP) e Ctrl+rotellina. I gesti Safari (trackpad Mac, iPhone) **non** sono testati qui.
+  - Online il 2026-12-09 (commit `ee4ccc0`, insieme alla rimozione delle copertine). **Confermato da Filippo: "funziona".**
+- **2026-12-09 — Hero più vicina all'header su smartphone**, su segnalazione di Filippo ("troppo staccata"). Sotto i 768 px la hero non è più alta quanto lo schermo con il contenuto in basso: il contenuto parte a `--nav-h + 1.75rem` e la hero è alta quanto il contenuto. Prima lo spazio vuoto sotto l'header cresceva con l'altezza del telefono (circa 100 px su iPhone 13, oltre 230 su 15 Pro Max). Ora sotto la hero si vede l'inizio del marquee. Tablet e desktop invariati.
 - [ ] Far approvare a Filippo le frasi nuove che non erano nel vecchio sito:
   - testo contatti ("Open to conversations…") in `Footer.astro`;
   - testi della pagina 404.

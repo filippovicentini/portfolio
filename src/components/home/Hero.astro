@@ -43,11 +43,6 @@ const titleLines = [[...profile.first], [...profile.last, '.']].map((chars) =>
         Applied AI for real<br /><span class="gradient-text">industrial and business problems.</span>
       </p>
       <div class="hero-side hero-in" style="--d: 0.7s">
-        <ul class="hero-focus mono" aria-label="Focus areas">
-          <li>Computer Vision</li>
-          <li>Generative AI</li>
-          <li>Predictive ML</li>
-        </ul>
         <div class="hero-actions">
           <a class="btn" href="#work" data-magnetic="0.3">
             Explore work <Icon name="arrow-down" size={17} />
@@ -246,17 +241,6 @@ const titleLines = [[...profile.first], [...profile.last, '.']].map((chars) =>
   .hero-side {
     display: grid;
     gap: 1.5rem;
-  }
-  .hero-focus {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem 1.25rem;
-    color: var(--muted);
-  }
-  .hero-focus li::before {
-    margin-right: 0.5rem;
-    content: '▸';
-    color: var(--accent);
   }
   .hero-actions {
     display: flex;

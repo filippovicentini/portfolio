@@ -99,7 +99,7 @@ Filippo ha deciso il 2026-12-07 di **non** aggiungere `core-web-vitals`, `best-p
 
 ## Stato del progetto
 
-_Ultimo aggiornamento: 2026-12-07_
+_Ultimo aggiornamento: 2026-12-09_
 
 ### Fatto
 
@@ -137,7 +137,7 @@ _Ultimo aggiornamento: 2026-12-07_
   - Experience: i riquadri delle aree di lavoro sono diventati chip con i soli titoli; via il riquadro "Selected work project";
   - Skills: le card mostrano solo titolo e strumenti (via numero, chiave, verbi, descrizione e link "Proof"); via la barra "Core foundation";
   - Footer: via la riga delle competenze, l'orologio e la scritta gigante "Vicentini".
-  - Filippo **non** ha voluto togliere: gli extra della hero (lista focus, riga in basso, orologio nella barra), il marquee e le descrizioni delle lauree in Education. Non riproporli.
+  - Filippo **non** ha voluto togliere: gli extra della hero (riga in basso, orologio nella barra), il marquee e le descrizioni delle lauree in Education. Non riproporli. (La lista focus della hero l'ha poi tolta il 2026-12-09.)
   - In `site.ts` restano i campi non più mostrati (`foundation`, `key`/`verbs`/`body`/`proof` delle skills, `body` e `project` delle esperienze), così si possono ripristinare.
   - Homepage desktop: da circa 11.900 a 10.600 px, da circa 1.130 a 820 parole.
 - **2026-12-07 — Homepage compatta su smartphone** sul ramo `mobile-compact` (unito a `main` e online il 2026-12-07), su richiesta di Filippo ("troppa roba, troppo lungo"). Solo sotto i 768 px; tablet e desktop invariati, stesso markup:
@@ -159,6 +159,7 @@ _Ultimo aggiornamento: 2026-12-07_
   - Education: tessere "bento" (Filippo voleva "qualcosa di più moderno"; scartate linea del tempo, card pulite, voto in primo piano, badge, carosello). Tessera larga per la magistrale con il voto grande a gradiente e il link alla tesi; tessera larga per la triennale; le due certificazioni come tessere affiancate, senza riquadro esterno.
   - About: tolta su tutti i dispositivi la griglia dei numeri (R², ROC AUC, 110/110, 3 feature YOLO), su richiesta di Filippo. I dati restano in `stats` di `site.ts`. Homepage a 390 px: 7,4 schermate.
   - I puntini dei caroselli ora sono condivisi: classe `.carousel-dots` in `global.css` e `src/scripts/carousel-dots.ts`. In fondo al carosello si accende sempre l'ultimo puntino.
+- **2026-12-09 — Hero:** tolta su tutti i dispositivi la lista "Computer Vision / Generative AI / Predictive ML" sotto "Applied AI for real…", su richiesta di Filippo (ramo `claude/lucid-pasteur-qtu1go`). Verificato con Playwright/Chromium a 390, 820 e 1440 px, nessun errore in console (plugin chrome-devtools-mcp non disponibile nella sessione cloud).
 - [ ] Far approvare a Filippo le frasi nuove che non erano nel vecchio sito:
   - testo contatti ("Open to conversations…") in `Footer.astro`;
   - testi della pagina 404.

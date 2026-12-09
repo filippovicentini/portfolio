@@ -152,9 +152,39 @@ const pad = (n: number) => String(n).padStart(2, '0');
       endTrigger: end ?? target,
       start: 'top 45%',
       end: 'bottom 45%',
-      onToggle: ({ isActive }) => link.classList.toggle('is-active', isActive),
+      onToggle: ({ isActive }) => {
+        link.classList.toggle('is-active', isActive);
+        // Phones and tablets: keep the active pill visible in the sideways section bar.
+        const bar = link.closest('ol');
+        if (isActive && bar && bar.scrollWidth > bar.clientWidth) {
+          bar.scrollTo({ left: link.offsetLeft - 16, behavior: reduced ? 'auto' : 'smooth' });
+        }
+      },
     });
   });
+
+  // Section links: land below the nav and, under 1100px, below the sticky section bar too.
+  document.querySelectorAll<HTMLAnchorElement>('[data-toc]').forEach((link) =>
+    link.addEventListener('click', (e) => {
+      const target = document.getElementById(link.dataset.toc!);
+      if (!target) return;
+      e.preventDefault();
+      e.stopPropagation(); // Lenis' own anchor handling does not know about the sticky bar
+      const nav = document.querySelector<HTMLElement>('[data-nav]');
+      const bar = link.closest<HTMLElement>('.case-toc');
+      const sticky = bar && getComputedStyle(bar).position === 'sticky' ? bar.offsetHeight : 0;
+      const gap = (nav?.offsetHeight ?? 0) + sticky + 24; // heading this far from the top
+      if (window.__lenis) {
+        // Lenis already subtracts the heading's scroll-margin-top and the page's scroll-padding-top.
+        const margin = parseFloat(getComputedStyle(target).scrollMarginTop) || 0;
+        const padding = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+        window.__lenis.scrollTo(target, { offset: margin + padding - gap });
+      } else {
+        window.scrollTo({ top: target.getBoundingClientRect().top + window.scrollY - gap });
+      }
+      history.replaceState(null, '', `#${target.id}`);
+    }),
+  );
 
   // Lightbox for figures, with pinch / trackpad zoom
   const box = document.querySelector<HTMLDialogElement>('[data-lightbox]');
@@ -333,6 +363,80 @@ const pad = (n: number) => String(n).padStart(2, '0');
   }
   .case-toc a.is-active::before {
     transform: none;
+  }
+  /* Under 1100px there is no side column: its boxes join the body grid (display: contents),
+     before the text instead of after it, and the table of contents becomes a sticky bar
+     of section pills under the nav. Same markup as desktop. */
+  @media (max-width: 1099px) {
+    .case-body {
+      /* minmax(0, …): the pill bar is wider than the screen and must scroll, not widen the column. */
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: 1rem;
+      padding-block: 2.5rem clamp(4rem, 3rem + 4vw, 8rem);
+    }
+    .case-side,
+    .case-side-inner {
+      display: contents;
+    }
+    .prose {
+      margin-top: 2rem;
+    }
+    .case-toc {
+      position: sticky;
+      top: var(--nav-h);
+      min-width: 0;
+      z-index: 30;
+      display: block;
+      margin-inline: calc(var(--pad) * -1);
+      padding: 0.55rem 0;
+      border-block: 1px solid var(--line);
+      background: rgba(4, 6, 12, 0.9);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      transition: top 0.6s var(--ease);
+    }
+    /* Tablets: the nav hides on scroll-down, the bar moves up with it. */
+    :global(body:has(.nav.is-hidden)) .case-toc {
+      top: 0;
+    }
+    .case-toc > .mono {
+      display: none;
+    }
+    .case-toc ol {
+      display: flex;
+      gap: 0.4rem;
+      margin: 0;
+      padding-inline: var(--pad);
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      border: 0;
+      scrollbar-width: none;
+    }
+    .case-toc ol::-webkit-scrollbar {
+      display: none;
+    }
+    .case-toc li {
+      flex: none;
+    }
+    .case-toc a {
+      padding: 0.5rem 0.9rem;
+      border: 1px solid var(--line-2);
+      border-radius: 999px;
+      font-size: 0.8125rem;
+      white-space: nowrap;
+      transition:
+        color 0.3s,
+        background-color 0.3s,
+        border-color 0.3s;
+    }
+    .case-toc a::before {
+      display: none;
+    }
+    .case-toc a.is-active {
+      border-color: transparent;
+      background: hsl(var(--h) 90% 72%);
+      color: var(--bg);
+    }
   }
   .side-card {
     display: grid;

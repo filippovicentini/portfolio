@@ -185,6 +185,14 @@ _Ultimo aggiornamento: 2026-12-09_
   - posizione con `top`/`left`/`right`, non con transform: il reveal di GSAP scrive `transform` e azzera anche `translate` e `scale` (scoperto nei test: le card finivano tutte sovrapposte);
   - bug trovato nei test e corretto: toccare una card chiusa dava il focus al link, il gestore per la tastiera (`focusin`) apriva la card e lo stesso tocco apriva Coursera. Ora `focusin` agisce solo con `:focus-visible` (tastiera);
   - sezione a 390 px: wallet alto circa 405 px chiuso e 294 px con una card aperta.
+  - Online (commit `c89cee6`). **Filippo: "mi piace".**
+- **2026-12-09 — Revisione smartphone** chiesta da Filippo ("ce altro da migliorare?"). Proposte, in ordine: (1) header quasi opaco su smartphone, perché ora che resta fisso il testo si vede attraverso; (2) aree di tocco ≥ 44 px per link piccoli (email e "Search ⌘K" nel menu, "All projects", "All repositories on GitHub", "View thesis case study"), e "Search" senza ⌘K su telefono; (3) togliere o ridurre il cerchio "Get in touch", doppione della card Email; (4) pagine progetto più navigabili; (5) etichette mono da 10 a 11 px. **Filippo ha scelto per ora solo la 4**: le altre restano proposte aperte.
+- **2026-12-09 — Pagine progetto navigabili sotto i 1100 px** (punto 4):
+  - la colonna laterale non va più in fondo: con `display: contents` su `.case-side` e `.case-side-inner` i suoi riquadri entrano nella griglia del corpo, prima del testo (Tech stack, Project focus o risultati, nota di riservatezza, "Private code"/repository). Stesso markup del desktop;
+  - l'indice "On this page" diventa una barra orizzontale di pillole, `sticky` sotto l'header (sui tablet sale a `top: 0` quando l'header si nasconde, con `body:has(.nav.is-hidden)`). La pillola della sezione letta si accende e la barra scorre per mostrarla;
+  - toccando una pillola il titolo atterra subito sotto la barra. Attenzione: `lenis.scrollTo(elemento)` sottrae già `scroll-margin-top` del titolo e `scroll-padding-top` di `html`, quindi l'offset passato li compensa;
+  - `grid-template-columns: minmax(0, 1fr)` sul corpo: senza, la barra larga quanto tutte le pillole allargava la colonna;
+  - la lunghezza totale della pagina non cambia (circa 11,7 schermate su Processing Times), cambia la navigazione. Desktop invariato.
 - [ ] Far approvare a Filippo le frasi nuove che non erano nel vecchio sito:
   - testo contatti ("Open to conversations…") in `Footer.astro`;
   - testi della pagina 404.

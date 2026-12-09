@@ -1,5 +1,9 @@
 ---
 import { experience } from '../../data/site';
+import { ganttLayout } from '../../scripts/gantt';
+
+// Phones: a year bar on top drives a sideways carousel of the same role cards.
+const gantt = ganttLayout(experience);
 ---
 
 <section class="section experience" id="experience" aria-labelledby="exp-title">
@@ -9,33 +13,65 @@ import { experience } from '../../data/site';
       <h2 id="exp-title" data-split>From data science.<br /><span class="gradient-text">To production AI.</span></h2>
     </header>
 
-    <ol class="timeline" data-timeline>
-      <span class="timeline-rail" aria-hidden="true"><span data-timeline-fill></span></span>
-      {
-        experience.map((job, i) => (
-          <li class:list={['role', { 'role--current': i === 0 }]}>
-            <span class="role-node" aria-hidden="true" />
-            <div class="role-top mono">
-              <span>{job.period}</span>
-              <span class="role-status">{job.status}</span>
-            </div>
-            <h3 data-split>{job.role}</h3>
-            <p class="role-company">{job.company}</p>
-            <p class="role-summary" data-reveal>{job.summary}</p>
-            <ul class="role-focus" aria-label="Focus areas" data-reveal>
-              {job.focus.map((f) => (
-                <li class="chip">{f.title}</li>
-              ))}
-            </ul>
-          </li>
-        ))
-      }
-    </ol>
+    <div class="exp-body">
+      <div class="gantt mono" role="group" aria-label="Career timeline" data-gantt>
+        <div class="gantt-years" aria-hidden="true" data-gantt-years>
+          {gantt.years.map((y) => <span style={`left: ${y.left}`}>{y.label}</span>)}
+          <span class="gantt-now">Now</span>
+        </div>
+        <div class="gantt-track">
+          <div class="gantt-ticks" aria-hidden="true" data-gantt-ticks>
+            {gantt.years.slice(1).map((y) => <span style={`left: ${y.left}`} />)}
+          </div>
+          {
+            experience.map((job, i) => (
+              <button
+                type="button"
+                class:list={['gantt-bar', { 'is-active': i === 0 }]}
+                style={`left: calc(${gantt.bars[i].left} + 1px); width: calc(${gantt.bars[i].width} - 2px)`}
+                aria-controls={`role-${i}`}
+                aria-current={i === 0 ? 'true' : undefined}
+                aria-label={`${job.role}, ${job.period}`}
+                data-gantt-bar={i}
+                data-start={job.start}
+                data-end={job.end ?? ''}
+              >
+                <span aria-hidden="true">{job.role}</span>
+              </button>
+            ))
+          }
+        </div>
+      </div>
+
+      <ol class="timeline" data-timeline>
+        <span class="timeline-rail" aria-hidden="true"><span data-timeline-fill></span></span>
+        {
+          experience.map((job, i) => (
+            <li class:list={['role', { 'role--current': i === 0 }]} id={`role-${i}`}>
+              <span class="role-node" aria-hidden="true" />
+              <div class="role-top mono">
+                <span>{job.period}</span>
+                <span class="role-status">{job.status}</span>
+              </div>
+              <h3 data-split>{job.role}</h3>
+              <p class="role-company">{job.company}</p>
+              <p class="role-summary" data-reveal>{job.summary}</p>
+              <ul class="role-focus" aria-label="Focus areas" data-reveal>
+                {job.focus.map((f) => (
+                  <li class="chip">{f.title}</li>
+                ))}
+              </ul>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
   </div>
 </section>
 
 <script>
   import { gsap, reduced } from '../../scripts/motion';
+  import { ganttLayout } from '../../scripts/gantt';
   const fill = document.querySelector<HTMLElement>('[data-timeline-fill]');
   const timeline = document.querySelector<HTMLElement>('[data-timeline]');
   if (fill && timeline && !reduced) {
@@ -46,6 +82,80 @@ import { experience } from '../../data/site';
     );
   } else if (fill) {
     fill.style.transform = 'scaleY(1)';
+  }
+
+  // Phones: year bar <-> role carousel
+  const gantt = document.querySelector<HTMLElement>('[data-gantt]');
+  if (gantt && timeline) {
+    const bars = [...gantt.querySelectorAll<HTMLButtonElement>('[data-gantt-bar]')];
+    const roles = [...timeline.querySelectorAll<HTMLElement>('.role')];
+
+    // Re-layout with today's date, so an ongoing job keeps growing between builds.
+    const layout = ganttLayout(bars.map((b) => ({ start: b.dataset.start!, end: b.dataset.end || null })));
+    bars.forEach((b, i) => {
+      b.style.left = `calc(${layout.bars[i].left} + 1px)`;
+      b.style.width = `calc(${layout.bars[i].width} - 2px)`;
+    });
+    const years = gantt.querySelector('[data-gantt-years]');
+    const ticks = gantt.querySelector('[data-gantt-ticks]');
+    if (years && ticks) {
+      const now = years.querySelector('.gantt-now');
+      years.replaceChildren(
+        ...layout.years.map((y) => Object.assign(document.createElement('span'), { textContent: y.label })),
+      );
+      [...years.children].forEach((el, i) => ((el as HTMLElement).style.left = layout.years[i].left));
+      if (now) years.append(now);
+      ticks.replaceChildren(
+        ...layout.years.slice(1).map((y) => {
+          const t = document.createElement('span');
+          t.style.left = y.left;
+          return t;
+        }),
+      );
+    }
+
+    const setActive = (index: number) =>
+      bars.forEach((b, i) => {
+        b.classList.toggle('is-active', i === index);
+        if (i === index) b.setAttribute('aria-current', 'true');
+        else b.removeAttribute('aria-current');
+      });
+
+    // The card whose centre is closest to the carousel centre is the active one.
+    // Measured on screen, so it works with the row-reverse order used on phones.
+    let frame = 0;
+    const update = () => {
+      const box = timeline.getBoundingClientRect();
+      const mid = box.left + box.width / 2;
+      let best = 0;
+      let bestDist = Infinity;
+      roles.forEach((r, i) => {
+        const rb = r.getBoundingClientRect();
+        const d = Math.abs(rb.left + rb.width / 2 - mid);
+        if (d < bestDist) [best, bestDist] = [i, d];
+      });
+      setActive(best);
+    };
+    timeline.addEventListener(
+      'scroll',
+      () => {
+        cancelAnimationFrame(frame);
+        frame = requestAnimationFrame(update);
+      },
+      { passive: true },
+    );
+
+    bars.forEach((b, i) =>
+      b.addEventListener('click', () => {
+        const box = timeline.getBoundingClientRect();
+        const rb = roles[i].getBoundingClientRect();
+        timeline.scrollBy({
+          left: rb.left + rb.width / 2 - (box.left + box.width / 2),
+          behavior: reduced ? 'auto' : 'smooth',
+        });
+        setActive(i);
+      }),
+    );
   }
 </script>
 
@@ -151,5 +261,148 @@ import { experience } from '../../data/site';
     flex-wrap: wrap;
     gap: 0.4rem;
     margin-top: 1.5rem;
+  }
+
+  /* =========================================================
+     Phones: year bar + one role card at a time.
+     The bar's length grows with each job; the section height does not.
+     ========================================================= */
+  .gantt {
+    display: none;
+  }
+  @media (max-width: 767px) {
+    .exp-grid {
+      gap: 2.25rem;
+    }
+    .gantt {
+      display: block;
+      margin-bottom: 1rem;
+    }
+    .gantt-years {
+      position: relative;
+      height: 1rem;
+      color: var(--muted);
+      font-size: 0.625rem;
+      letter-spacing: 0.08em;
+    }
+    /* :global — the script re-creates these spans with today's date. */
+    .gantt-years :global(span) {
+      position: absolute;
+      top: 0;
+      padding-left: 0.35rem;
+    }
+    .gantt-years .gantt-now {
+      right: 0;
+      left: auto !important;
+      color: var(--accent-2);
+    }
+    .gantt-track {
+      position: relative;
+      height: 48px;
+      margin-top: 0.4rem;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: rgba(8, 12, 23, 0.55);
+    }
+    .gantt-ticks :global(span) {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 1px;
+      background: var(--line);
+    }
+    .gantt-bar {
+      position: absolute;
+      top: 5px;
+      bottom: 5px;
+      display: flex;
+      align-items: center;
+      min-width: 2.5rem;
+      padding: 0 0.55rem;
+      overflow: hidden;
+      border: 1px solid var(--line-2);
+      border-radius: 8px;
+      background: rgba(139, 156, 255, 0.1);
+      color: var(--ink-2);
+      font-size: 0.625rem;
+      line-height: 1.15;
+      letter-spacing: 0.02em;
+      text-align: left;
+      transition:
+        background-color 0.35s,
+        color 0.35s,
+        box-shadow 0.35s,
+        border-color 0.35s;
+    }
+    .gantt-bar span {
+      display: -webkit-box;
+      overflow: hidden;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+    }
+    .gantt-bar.is-active {
+      border-color: transparent;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      color: var(--bg);
+      font-weight: 600;
+      box-shadow: 0 0 20px rgba(94, 224, 255, 0.35);
+    }
+
+    /* Same <ol>, laid out as a carousel. Oldest job on the left, like the bar:
+       row-reverse keeps the current job (first in the list) on screen at start. */
+    .timeline {
+      display: flex;
+      flex-direction: row-reverse;
+      gap: 0.75rem;
+      margin-inline: calc(var(--pad) * -1);
+      padding: 0 var(--pad);
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scroll-padding-inline: var(--pad);
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+      touch-action: manipulation;
+    }
+    .timeline::-webkit-scrollbar {
+      display: none;
+    }
+    .timeline-rail,
+    .role-node {
+      display: none;
+    }
+    .role {
+      flex: 0 0 86%;
+      /* Width never depends on content (Safari grew carousel cards on each relayout). */
+      min-width: 0;
+      max-width: 86%;
+      contain: inline-size;
+      padding: 1.4rem;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(8, 12, 23, 0.55);
+      scroll-snap-align: center;
+    }
+    .role--current {
+      border-color: rgba(94, 224, 255, 0.3);
+    }
+    .role-top {
+      gap: 0.5rem;
+      font-size: 0.625rem;
+    }
+    .role h3 {
+      margin-top: 1rem;
+      font-size: 1.75rem;
+    }
+    .role-company {
+      margin-top: 0.4rem;
+      font-size: 1rem;
+    }
+    .role-summary {
+      margin-top: 1rem;
+      font-size: 0.9375rem;
+    }
+    .role-focus {
+      margin-top: 1rem;
+    }
   }
 </style>

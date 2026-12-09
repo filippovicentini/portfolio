@@ -46,6 +46,9 @@ export const stats = [
 export const experience = [
   {
     period: 'Sep 2025 — Present',
+    // start / end (YYYY-MM) draw the phone year bar; end null = ongoing.
+    start: '2025-09',
+    end: null,
     status: 'Current',
     role: 'AI/ML Developer',
     company: 'Manni Sipre S.p.A. · Manni Group',
@@ -61,6 +64,8 @@ export const experience = [
   },
   {
     period: 'Oct 2024 — Aug 2025',
+    start: '2024-10',
+    end: '2025-08',
     status: 'Internship',
     role: 'Junior Data Scientist',
     company: 'Manni Sipre S.p.A.',

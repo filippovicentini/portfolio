@@ -161,6 +161,11 @@ _Ultimo aggiornamento: 2026-12-09_
   - I puntini dei caroselli ora sono condivisi: classe `.carousel-dots` in `global.css` e `src/scripts/carousel-dots.ts`. In fondo al carosello si accende sempre l'ultimo puntino.
 - **2026-12-09 — Hero:** tolta su tutti i dispositivi la lista "Computer Vision / Generative AI / Predictive ML" sotto "Applied AI for real…", su richiesta di Filippo (ramo `claude/lucid-pasteur-qtu1go`). Verificato con Playwright/Chromium a 390, 820 e 1440 px, nessun errore in console (plugin chrome-devtools-mcp non disponibile nella sessione cloud).
 - **2026-12-09 — Header fisso su smartphone:** sotto i 768 px la barra non si nasconde più scorrendo verso il basso (`initChrome` in `motion.ts`), su segnalazione di Filippo. Tablet e desktop invariati: si nasconde scendendo e riappare risalendo. Verificato con Playwright/Chromium (profilo iPhone 13 e 1440 px).
+- **2026-12-09 — Experience compatta su smartphone** (scelta di Filippo tra fisarmonica, card tipo Wallet e barra degli anni: ha scelto la barra). Solo sotto i 768 px, stesso markup; tablet e desktop invariati:
+  - in alto una barra degli anni (tipo Gantt): un segmento per lavoro, lungo quanto è durato, da gennaio dell'anno del primo lavoro fino a "Now". Toccando un segmento si apre la card di quel lavoro;
+  - sotto, le card dei lavori in un carosello a scorrimento, in ordine cronologico come la barra (`flex-direction: row-reverse`: all'inizio si vede il lavoro attuale, si scorre verso sinistra per i precedenti). Il segmento attivo segue lo scorrimento;
+  - le date vengono dai nuovi campi `start` / `end` (`YYYY-MM`, `end: null` = in corso) delle esperienze in `site.ts`: **aggiungendo un lavoro vanno compilati**. Il calcolo è in `src/scripts/gantt.ts`, rifatto anche nel browser, così il lavoro in corso cresce anche senza nuova build;
+  - l'altezza della sezione non cresce più con il numero di lavori: 1,17 schermate (prima 1,51 con 2 lavori, +0,7 per ogni lavoro).
 - [ ] Far approvare a Filippo le frasi nuove che non erano nel vecchio sito:
   - testo contatti ("Open to conversations…") in `Footer.astro`;
   - testi della pagina 404.

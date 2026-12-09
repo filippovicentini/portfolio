@@ -166,6 +166,7 @@ _Ultimo aggiornamento: 2026-12-09_
   - sotto, le card dei lavori in un carosello a scorrimento, in ordine cronologico come la barra (`flex-direction: row-reverse`: all'inizio si vede il lavoro attuale, si scorre verso sinistra per i precedenti). Il segmento attivo segue lo scorrimento;
   - le date vengono dai nuovi campi `start` / `end` (`YYYY-MM`, `end: null` = in corso) delle esperienze in `site.ts`: **aggiungendo un lavoro vanno compilati**. Il calcolo è in `src/scripts/gantt.ts`, rifatto anche nel browser, così il lavoro in corso cresce anche senza nuova build;
   - l'altezza della sezione non cresce più con il numero di lavori: 1,17 schermate (prima 1,51 con 2 lavori, +0,7 per ogni lavoro).
+  - Online il 2026-12-09 (commit `5fac7ae`). **Confermato da Filippo sul suo iPhone: "funziona".**
 - [ ] Far approvare a Filippo le frasi nuove che non erano nel vecchio sito:
   - testo contatti ("Open to conversations…") in `Footer.astro`;
   - testi della pagina 404.

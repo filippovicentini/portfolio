@@ -1,6 +1,5 @@
 ---
 import { getCollection, render } from 'astro:content';
-import { Image } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
 import Icon from '../../components/Icon.astro';
 
@@ -54,25 +53,6 @@ const pad = (n: number) => String(n).padStart(2, '0');
           </div>
         </dl>
       </div>
-
-      {
-        d.cover && (
-          <div class="container case-cover-wrap">
-            <div class="case-cover" data-wipe>
-              <Image
-                src={d.cover}
-                alt={d.coverAlt ?? ''}
-                widths={[640, 1100, 1600]}
-                sizes="(min-width: 1440px) 1340px, 94vw"
-                loading="eager"
-                fetchpriority="high"
-                style={`view-transition-name: cover-${project.id}`}
-              />
-              {d.signal && <span class="case-signal mono">{d.signal}</span>}
-            </div>
-          </div>
-        )
-      }
     </header>
 
     <div class="container case-body">
@@ -144,13 +124,21 @@ const pad = (n: number) => String(n).padStart(2, '0');
   </article>
 
   <dialog class="lightbox" data-lightbox aria-label="Enlarged image">
-    <img alt="" />
-    <button type="button" class="lightbox-close mono" data-lightbox-close>Close ✕</button>
+    <div class="lb-stage" data-lb-stage>
+      <img class="lb-img" alt="" draggable="false" data-lb-img />
+    </div>
+    <div class="lb-bar mono">
+      <button type="button" class="lb-btn" aria-label="Zoom out" data-lb-out>−</button>
+      <span class="lb-level" aria-live="polite" data-lb-level>100%</span>
+      <button type="button" class="lb-btn" aria-label="Zoom in" data-lb-in>+</button>
+      <button type="button" class="lb-btn lb-close" data-lb-close>Close ✕</button>
+    </div>
   </dialog>
 </Base>
 
 <script>
-  import { ScrollTrigger } from '../../scripts/motion';
+  import { ScrollTrigger, reduced } from '../../scripts/motion';
+  import { initLightbox } from '../../scripts/lightbox';
 
   // Table of contents: highlight the section being read
   document.querySelectorAll<HTMLAnchorElement>('[data-toc]').forEach((link) => {
@@ -168,21 +156,16 @@ const pad = (n: number) => String(n).padStart(2, '0');
     });
   });
 
-  // Lightbox for figures
+  // Lightbox for figures, with pinch / trackpad zoom
   const box = document.querySelector<HTMLDialogElement>('[data-lightbox]');
-  const img = box?.querySelector('img');
-  if (box && img) {
+  if (box) {
+    const lightbox = initLightbox(box, reduced);
     document.querySelectorAll<HTMLButtonElement>('[data-zoom]').forEach((btn) =>
       btn.addEventListener('click', () => {
         const inner = btn.querySelector('img');
-        img.src = inner?.currentSrc || btn.dataset.zoom!;
-        img.alt = inner?.alt ?? '';
-        box.showModal();
-        window.__lenis?.stop();
+        lightbox.open(inner?.currentSrc || btn.dataset.zoom!, btn.dataset.zoom!, inner?.alt ?? '');
       }),
     );
-    box.addEventListener('click', () => box.close());
-    box.addEventListener('close', () => window.__lenis?.start());
   }
 </script>
 
@@ -275,36 +258,6 @@ const pad = (n: number) => String(n).padStart(2, '0');
   .case-meta dd {
     margin: 0.5rem 0 0;
     font-weight: 500;
-  }
-
-  .case-cover-wrap {
-    margin-top: clamp(2.5rem, 2rem + 2vw, 4rem);
-  }
-  .case-cover {
-    position: relative;
-    overflow: hidden;
-    border-radius: calc(var(--radius) + 4px);
-    background: #f4f6fb;
-    aspect-ratio: 16 / 8;
-  }
-  .case-cover :global(img) {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-  .case-signal {
-    position: absolute;
-    left: 1.25rem;
-    bottom: 1.25rem;
-    padding: 0.55rem 0.95rem;
-    border-radius: 999px;
-    background: rgba(4, 6, 12, 0.78);
-    backdrop-filter: blur(10px);
-  }
-  @media (max-width: 700px) {
-    .case-cover {
-      aspect-ratio: 4 / 3;
-    }
   }
 
   /* Body */
@@ -550,43 +503,97 @@ const pad = (n: number) => String(n).padStart(2, '0');
     color: hsl(var(--nh) 90% 75%) !important;
   }
 
-  /* Lightbox */
+  /* Lightbox: full screen, the image is moved and scaled by lightbox.ts */
   .lightbox {
-    max-width: 96vw;
-    max-height: 94svh;
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    margin: 0;
     padding: 0;
     border: 0;
-    border-radius: 16px;
-    background: #f6f7fb;
-    overflow: visible;
+    background: transparent;
+    overflow: hidden;
   }
   .lightbox::backdrop {
-    background: rgba(2, 3, 8, 0.88);
+    background: rgba(2, 3, 8, 0.92);
     backdrop-filter: blur(8px);
   }
   .lightbox[open] {
-    animation: lb-in 0.45s var(--ease);
+    animation: lb-in 0.4s var(--ease);
   }
   @keyframes lb-in {
     from {
       opacity: 0;
-      transform: scale(0.94);
     }
   }
-  .lightbox img {
-    max-width: 96vw;
-    max-height: 94svh;
-    border-radius: 16px;
-    object-fit: contain;
+  .lb-stage {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    /* The browser's pinch and scroll are replaced by our own zoom and pan. */
+    touch-action: none;
+    overscroll-behavior: contain;
+    cursor: zoom-in;
+    user-select: none;
+    -webkit-user-select: none;
   }
-  .lightbox-close {
+  .lb-stage.is-zoomed {
+    cursor: grab;
+  }
+  .lb-stage.is-dragging {
+    cursor: grabbing;
+  }
+  .lb-img {
+    position: absolute;
+    top: 0;
+    left: 0;
+    max-width: none;
+    border-radius: 12px;
+    background: #f6f7fb;
+    transform-origin: 0 0;
+    will-change: transform;
+    -webkit-user-drag: none;
+  }
+  .lb-img.is-animating {
+    transition: transform 0.3s var(--ease);
+  }
+  .lb-bar {
     position: fixed;
-    top: 1.25rem;
-    right: 1.25rem;
-    padding: 0.6rem 1rem;
+    top: max(1rem, env(safe-area-inset-top));
+    right: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.3rem;
     border: 1px solid var(--line-2);
     border-radius: 999px;
     background: rgba(4, 6, 12, 0.8);
+    backdrop-filter: blur(10px);
+  }
+  .lb-btn {
+    min-width: 2.5rem;
+    height: 2.5rem;
+    padding: 0 0.8rem;
+    border-radius: 999px;
     color: var(--ink);
+    font-size: 1rem;
+  }
+  .lb-btn:hover:not(:disabled) {
+    background: var(--line);
+  }
+  .lb-btn:disabled {
+    opacity: 0.35;
+  }
+  .lb-close {
+    font-size: 0.75rem;
+  }
+  .lb-level {
+    min-width: 3.2rem;
+    color: var(--muted);
+    font-size: 0.6875rem;
+    text-align: center;
   }
 </style>

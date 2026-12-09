@@ -130,7 +130,7 @@ _Ultimo aggiornamento: 2026-12-09_
 - [ ] Ancora aperti dopo l'audit:
   - LCP mobile con throttling: il limite ora è il thread principale (primo layout circa 2,7 s, avvio di motion.js e Hero circa 2,3 s con CPU 4×);
   - contrasto 1,35:1 delle parole del manifesto non ancora "accese" (opacità 0,14): decisione estetica di Filippo;
-  - header HSTS e frame-ancestors, avviso deprecazione `THREE.Clock`, input della palette senza `name`, copertina di Processing Times troppo grande su mobile.
+  - header HSTS e frame-ancestors, avviso deprecazione `THREE.Clock`, input della palette senza `name`. (La copertina di Processing Times troppo grande su mobile non c'è più: copertine tolte dalle pagine progetto il 2026-12-09.)
 - [ ] Filippo ha detto che "c'è qualcosa da migliorare": raccogliere i suoi feedback.
 - **2026-12-07 — Homepage più minimal** sul ramo `minimal-desktop` (commit `a85d000`, unito a `main` e online il 2026-12-07), su richiesta di Filippo ("su PC troppe scritte inutili"). Tagli scelti da lui, validi per tutti i dispositivi:
   - via i sottotitoli accanto ai titoli di Work, Experience, Skills ed Education, e la nota "I care about the whole path…" in About;
@@ -167,6 +167,15 @@ _Ultimo aggiornamento: 2026-12-09_
   - le date vengono dai nuovi campi `start` / `end` (`YYYY-MM`, `end: null` = in corso) delle esperienze in `site.ts`: **aggiungendo un lavoro vanno compilati**. Il calcolo è in `src/scripts/gantt.ts`, rifatto anche nel browser, così il lavoro in corso cresce anche senza nuova build;
   - l'altezza della sezione non cresce più con il numero di lavori: 1,17 schermate (prima 1,51 con 2 lavori, +0,7 per ogni lavoro).
   - Online il 2026-12-09 (commit `5fac7ae`). **Confermato da Filippo sul suo iPhone: "funziona".**
+- **2026-12-09 — Pagine progetto senza copertina in cima**, su richiesta di Filippo, su tutti i dispositivi. Tolto il blocco `.case-cover` (immagine e badge `signal`) da `src/pages/projects/[slug].astro`. Ogni copertina compare già nel testo del progetto, quindi nessuna immagine è sparita. `cover`, `coverAlt` e `signal` restano nei file MDX perché li usano le card della homepage. La transizione animata della copertina dalla homepage alla pagina progetto (desktop) non ha più l'immagine di arrivo: resta la dissolvenza.
+- **2026-12-09 — Zoom delle immagini nelle pagine progetto**, su richiesta di Filippo. Il lightbox (aperto toccando una `Figure`) ora è a tutto schermo e si ingrandisce:
+  - smartphone: pinch a due dita, trascinamento con un dito, doppio tocco per ingrandire o tornare indietro;
+  - PC: pinch sul trackpad (in Chrome/Edge/Firefox arriva come `wheel` con `ctrlKey`, in Safari come `gesturestart`/`gesturechange`), scorrimento a due dita o rotellina per spostarsi, doppio clic;
+  - pulsanti −/+ con la percentuale, tasti `+` `-` `0` e frecce, Esc e tocco fuori dall'immagine per chiudere;
+  - si apre con l'immagine già caricata nella pagina, poi passa al file originale per lo zoom. Lo zoom massimo è circa 2× i pixel reali dell'immagine (tra 2× e 6×): oltre si vedrebbe solo sfocato;
+  - codice in `src/scripts/lightbox.ts`; sullo stage `touch-action: none`, così il pinch ingrandisce l'immagine e non la pagina;
+  - bug trovato e corretto nei test: su smartphone il tocco fuori dall'immagine chiudeva il lightbox e il clic che segue il tocco apriva la figura sotto. Ora si chiude sull'evento `click` dello stage;
+  - testato in Chromium con tocchi multipli simulati (CDP) e Ctrl+rotellina. I gesti Safari (trackpad Mac, iPhone) **non** sono testati qui.
 - [ ] Far approvare a Filippo le frasi nuove che non erano nel vecchio sito:
   - testo contatti ("Open to conversations…") in `Footer.astro`;
   - testi della pagina 404.

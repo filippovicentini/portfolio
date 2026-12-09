@@ -327,6 +327,19 @@ p {
   color: var(--accent-ink);
 }
 
+/* Touch screens: a bigger invisible hit area (about 44px tall) for small text links,
+   without changing their look or the layout. */
+@media (pointer: coarse) {
+  .tap-target {
+    position: relative;
+  }
+  .tap-target::after {
+    position: absolute;
+    inset: -0.8rem -0.5rem;
+    content: '';
+  }
+}
+
 .link-arrow {
   display: inline-flex;
   align-items: center;

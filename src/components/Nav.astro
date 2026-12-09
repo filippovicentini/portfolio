@@ -68,8 +68,8 @@ const items = [
     }
   </nav>
   <div class="menu-foot container mono">
-    <a href={`mailto:${profile.email}`}>{profile.email}</a>
-    <button type="button" data-palette-open>Search ⌘K</button>
+    <a class="tap-target" href={`mailto:${profile.email}`}>{profile.email}</a>
+    <button class="tap-target" type="button" data-palette-open>Search<span class="menu-k"> ⌘K</span></button>
   </div>
 </div>
 
@@ -124,6 +124,13 @@ const items = [
     border-color: var(--line);
     backdrop-filter: blur(18px) saturate(1.4);
     -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  }
+  /* Phones: the nav never hides, so it needs an opaque background or text shows through
+     (at 0.92 large white headings were still visible). */
+  @media (max-width: 767px) {
+    .nav.is-scrolled {
+      background: var(--bg);
+    }
   }
   .nav.is-hidden {
     transform: translateY(-100%);
@@ -365,6 +372,12 @@ const items = [
     justify-content: space-between;
     gap: 1rem;
     color: var(--muted);
+  }
+  /* ⌘K means nothing without a keyboard. */
+  @media (hover: none) {
+    .menu-k {
+      display: none;
+    }
   }
   .menu-foot button {
     font-family: var(--font-mono);

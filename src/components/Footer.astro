@@ -130,6 +130,15 @@ const cards = [
       grid-template-columns: 1fr auto;
     }
   }
+  /* Phones: the orb only repeated the Email card right below it. */
+  @media (max-width: 767px) {
+    .contact-orb {
+      display: none;
+    }
+    .contact-row {
+      margin-block: 1.5rem 2rem;
+    }
+  }
 
   .contact-cards {
     display: grid;

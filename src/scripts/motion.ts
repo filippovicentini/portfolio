@@ -248,6 +248,8 @@ function initChrome() {
   const bar = document.querySelector<HTMLElement>('[data-progress]');
   const nav = document.querySelector<HTMLElement>('[data-nav]');
   let lastY = window.scrollY;
+  // On phones the nav stays visible: hiding it on scroll-down left no way to reach the menu.
+  const phone = window.matchMedia('(max-width: 767px)');
 
   ScrollTrigger.create({
     start: 0,
@@ -258,7 +260,7 @@ function initChrome() {
       const y = window.scrollY;
       nav.classList.toggle('is-scrolled', y > 40);
       if (!nav.classList.contains('is-open')) {
-        nav.classList.toggle('is-hidden', y > lastY && y > 400);
+        nav.classList.toggle('is-hidden', !phone.matches && y > lastY && y > 400);
       }
       lastY = y;
     },

@@ -160,6 +160,7 @@ _Ultimo aggiornamento: 2026-12-09_
   - About: tolta su tutti i dispositivi la griglia dei numeri (R², ROC AUC, 110/110, 3 feature YOLO), su richiesta di Filippo. I dati restano in `stats` di `site.ts`. Homepage a 390 px: 7,4 schermate.
   - I puntini dei caroselli ora sono condivisi: classe `.carousel-dots` in `global.css` e `src/scripts/carousel-dots.ts`. In fondo al carosello si accende sempre l'ultimo puntino.
 - **2026-12-09 — Hero:** tolta su tutti i dispositivi la lista "Computer Vision / Generative AI / Predictive ML" sotto "Applied AI for real…", su richiesta di Filippo (ramo `claude/lucid-pasteur-qtu1go`). Verificato con Playwright/Chromium a 390, 820 e 1440 px, nessun errore in console (plugin chrome-devtools-mcp non disponibile nella sessione cloud).
+- **2026-12-09 — Header fisso su smartphone:** sotto i 768 px la barra non si nasconde più scorrendo verso il basso (`initChrome` in `motion.ts`), su segnalazione di Filippo. Tablet e desktop invariati: si nasconde scendendo e riappare risalendo. Verificato con Playwright/Chromium (profilo iPhone 13 e 1440 px).
 - [ ] Far approvare a Filippo le frasi nuove che non erano nel vecchio sito:
   - testo contatti ("Open to conversations…") in `Footer.astro`;
   - testi della pagina 404.

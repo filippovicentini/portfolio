@@ -210,7 +210,7 @@ _Ultimo aggiornamento: 2026-12-17_
   - Case study in `src/content/projects/market-fm-bench.mdx`; testi e numeri presi da README e `docs/writeup.md` del repo. Figure copiate da `results/figures/` in `src/assets/images/market-fm-bench/`; la heatmap è ritagliata al solo pannello "2018–2026, 1 day ahead", perché intera (5:1) era illeggibile.
   - Ordine scelto da Filippo: Market FM Bench è 04 in evidenza al posto di Random Walks; Random Walks passa a 06, non in evidenza; Robotics scala a 07. Copertina: grafico dello shock di novembre sul Nasdaq (scelta di Filippo).
   - Verificato con chrome-devtools-mcp a 1440, 820 e 390 px, con reduced motion e nella palette ⌘K; nessun errore in console.
-  - Filippo ha chiesto di pubblicare senza commentarle; restano da confermare: le etichette nuove `context: Personal research`, `meta.context` "Personal research project · open source (MIT)", il ruolo, `cardTitle` "Foundation models vs. 40 years of econometrics.", `signal` "8 markets · 2018–2026" e `hue: 96` (verde lime).
+  - **Approvate da Filippo il 2026-12-17:** le etichette nuove `context: Personal research`, `meta.context` "Personal research project · open source (MIT)", il ruolo, `cardTitle` "Foundation models vs. 40 years of econometrics.", `signal` "8 markets · 2018–2026" e `hue: 96` (verde lime).
 - [ ] Far approvare a Filippo le frasi nuove che non erano nel vecchio sito:
   - testo contatti ("Open to conversations…") in `Footer.astro`;
   - testi della pagina 404.

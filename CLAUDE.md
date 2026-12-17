@@ -206,11 +206,11 @@ _Ultimo aggiornamento: 2026-12-17_
   - senza JS resta la griglia (desktop) o il carosello (smartphone) di prima. Con `prefers-reduced-motion` niente ingresso animato né impulsi;
   - altezza a 390 px: neurone 300 px più frecce; sezione circa 806 px (con il carosello erano circa 660 px, ma servivano 5 swipe).
   - Online (commit `118b0bf`). **Filippo: "mi piace".**
-- **2026-12-17 — Nuovo progetto Market FM Bench** sul ramo `market-fm-bench` (non ancora committato), su richiesta di Filippo. Repo pubblico `filippovicentini/market-fm-bench`: benchmark di Chronos e TimesFM contro GARCH e HAR sulla volatilità di 8 mercati, 2018–2026.
+- **2026-12-17 — Nuovo progetto Market FM Bench** sul ramo `market-fm-bench` (commit `70be4de`), su richiesta di Filippo. Unito a `main` e pubblicato il 2026-12-17. Repo pubblico `filippovicentini/market-fm-bench`: benchmark di Chronos e TimesFM contro GARCH e HAR sulla volatilità di 8 mercati, 2018–2026.
   - Case study in `src/content/projects/market-fm-bench.mdx`; testi e numeri presi da README e `docs/writeup.md` del repo. Figure copiate da `results/figures/` in `src/assets/images/market-fm-bench/`; la heatmap è ritagliata al solo pannello "2018–2026, 1 day ahead", perché intera (5:1) era illeggibile.
   - Ordine scelto da Filippo: Market FM Bench è 04 in evidenza al posto di Random Walks; Random Walks passa a 06, non in evidenza; Robotics scala a 07. Copertina: grafico dello shock di novembre sul Nasdaq (scelta di Filippo).
   - Verificato con chrome-devtools-mcp a 1440, 820 e 390 px, con reduced motion e nella palette ⌘K; nessun errore in console.
-  - Da approvare da Filippo: le etichette nuove `context: Personal research`, `meta.context` "Personal research project · open source (MIT)", il ruolo, `cardTitle` "Foundation models vs. 40 years of econometrics.", `signal` "8 markets · 2018–2026" e `hue: 96` (verde lime).
+  - Filippo ha chiesto di pubblicare senza commentarle; restano da confermare: le etichette nuove `context: Personal research`, `meta.context` "Personal research project · open source (MIT)", il ruolo, `cardTitle` "Foundation models vs. 40 years of econometrics.", `signal` "8 markets · 2018–2026" e `hue: 96` (verde lime).
 - [ ] Far approvare a Filippo le frasi nuove che non erano nel vecchio sito:
   - testo contatti ("Open to conversations…") in `Footer.astro`;
   - testi della pagina 404.

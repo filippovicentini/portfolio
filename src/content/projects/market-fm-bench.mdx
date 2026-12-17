@@ -1,0 +1,124 @@
+---
+order: 4
+featured: true
+title: Can Time-Series Foundation Models Forecast Market Volatility?
+shortTitle: Market FM Bench
+cardTitle: Foundation models vs. 40 years of econometrics.
+category: Time Series / Finance
+context: Personal research
+summary: A reproducible benchmark of Chronos and TimesFM against GARCH and HAR models, forecasting the daily volatility of eight markets from 2018 to December 2026.
+lead: Do time-series foundation models beat 40 years of financial econometrics? A volatility-forecasting benchmark on eight markets, judged with Diebold–Mariano tests and the Model Confidence Set.
+description: A reproducible benchmark of time-series foundation models (Chronos-Bolt, Chronos-2, Chronos-3, TimesFM 2.5) against GARCH and HAR volatility models on eight markets, 2018–2026, including fine-tuning, forecast combinations and Value-at-Risk backtests.
+meta:
+  context: Personal research project · open source (MIT)
+  role: Research design · Modelling · GPU fine-tuning · Statistical evaluation
+  output: Reproducible benchmark with write-up, tables, figures and tests
+signal: 8 markets · 2018–2026
+cover: ../../assets/images/market-fm-bench/november-shock.png
+coverAlt: Nasdaq realized volatility from October to December 2026 against one-day-ahead forecasts from GJR-GARCH, Chronos-3 and Chronos-3 with the daily return
+tags: [Foundation Models, Volatility, GARCH, Fine-tuning, Python]
+stack: [Python, pandas, arch, statsmodels, Chronos, TimesFM, PEFT (LoRA), pytest, uv]
+github: https://github.com/filippovicentini/market-fm-bench
+hue: 96
+side:
+  - label: Main result
+    body: Zero-shot, the foundation models trail GJR-GARCH and log-HAR with leverage at every horizon, by about <strong>20%</strong> at 22 days. Given the daily return, Chronos-3 <strong>ties</strong> with log-HAR at 1 day.
+  - label: Unseen window
+    body: Every result is also reported on November 2025 onward, prices no model can have seen in pretraining. Every effect keeps its sign.
+---
+import Figure from '../../components/case/Figure.astro';
+import Metrics from '../../components/case/Metrics.astro';
+import Steps from '../../components/case/Steps.astro';
+import Step from '../../components/case/Step.astro';
+import Callout from '../../components/case/Callout.astro';
+import heatmap from '../../assets/images/market-fm-bench/loss-heatmap-1day.png';
+import varBacktest from '../../assets/images/market-fm-bench/var-backtest.png';
+import shock from '../../assets/images/market-fm-bench/november-shock.png';
+import bias from '../../assets/images/market-fm-bench/november-bias.png';
+
+## Overview
+
+Time-series foundation models are large neural networks pretrained on many time series and meant to forecast any new series without training ("zero-shot"). **Volatility forecasting is a hard test for them**: it has a forty-year tradition of specialised models, GARCH and HAR above all, and a clear way to score a forecast.
+
+I built a reproducible benchmark that forecasts the daily volatility of **eight markets** 1, 5 and 22 trading days ahead, every day from 2018 to December 2026: the S&P 500, Nasdaq, Euro Stoxx 50 and FTSE MIB, Bitcoin, and three UCITS ETFs (MSCI World, MSCI Emerging Markets, euro government bonds).
+
+Four foundation models (**Chronos-Bolt, Chronos-2, Chronos-3, TimesFM 2.5**), zero-shot and in several improved variants, are compared with five classical models (EWMA, GARCH, GJR-GARCH, HAR, log-HAR with leverage) and a naive benchmark.
+
+<Metrics
+  items={[
+    { label: 'Markets', value: 8 },
+    { label: 'Asset-proxy series', value: 13 },
+    { label: 'Forecast horizons (days)', value: 3 },
+    { label: 'Daily origins per series', value: 2250, suffix: '+' },
+  ]}
+  note="2018–2026 test window; Bitcoin, which trades every day, has about 3,260 origins."
+/>
+
+## Design choices that make it honest
+
+<Steps>
+  <Step title="Out-of-sample after pretraining">Foundation models may have seen public market data during pretraining. Every result is therefore also reported on <strong>November 2025 onward</strong>, a window no model can have seen.</Step>
+  <Step title="Rolling origin, no look-ahead">Every forecast uses only data available at its origin date: calibration, fine-tuning and the conformal VaR included. Tests change the future and check that nothing computed at the origin moves.</Step>
+  <Step title="Two variance proxies">True volatility is not observed. Indices and Bitcoin are scored on both Garman–Klass and close-to-close variance, and a result counts as robust only if it holds under both.</Step>
+  <Step title="Significance, not leaderboards">QLIKE loss (Patton, 2011), Diebold–Mariano tests with a data-dependent Newey–West bandwidth, and the <strong>Model Confidence Set</strong> decide which models are actually distinguishable.</Step>
+  <Step title="Every variant reported">Settings tried after earlier results were known (the combinations, the learning-rate check, LoRA, the VaR backtests) are reported, including those that failed.</Step>
+</Steps>
+
+## Zero-shot: good, but behind the classical models
+
+Every foundation model beats the naive forecast, and Chronos-3 is the best of them. None reaches GJR-GARCH or log-HAR with leverage. The gap is small at 1 day and grows with the horizon: at 22 days the best zero-shot model loses about **20%** more than log-HAR.
+
+<Figure
+  src={heatmap}
+  alt="Heatmap of the 1-day forecast loss relative to the naive benchmark for each model and market, 2018–2026."
+  title="Loss ratios by model and asset."
+  caption="QLIKE loss against the naive benchmark, 1 day ahead, 2018–2026; below 1 is better and bold marks the best model per asset. Indices and Bitcoin scored on Garman–Klass, ETFs on close-to-close."
+/>
+
+## Most of the gap is the leverage effect
+
+Volatility rises more after a fall than after a rise. The classical models know the sign of each return; the foundation models see only the volatility series. Given the **daily return as a past covariate**, Chronos-3 lowers its 1-day loss on equity indices by 3–8%, and gains nothing where the effect is weak (Bitcoin, bonds, emerging markets).
+
+With the same information, it is a tie: Chronos-3 + return is within 4% of log-HAR with leverage, which sees the same inputs, at 1 day. Log-HAR is ahead at 5 and 22 days.
+
+## Fine-tuning, combining and risk
+
+- **Fine-tuning fixes calibration, not skill.** Refitting Chronos-2 + return each January on the data available then repairs the badly calibrated series (bond ETF: loss 1.31 to 1.00 times the naive one), but still trails log-HAR by 9–27% at longer horizons. A tenfold learning rate overfits; LoRA does not, but gains nothing more.
+- **Combining is the most reliable choice.** The average of the fine-tuned model and log-HAR is in the Model Confidence Set in 85%, 100% and 92% of cases at 1, 5 and 22 days, more than any single model.
+- **Risk forecasts need a past-only tail correction.** A normal-quantile 1% VaR is breached on 1.9–2.1% of days; a conformal step brings every model to 1.1–1.4%. It does not fix clustering: the foundation models' breaches still cluster in 3–5 of 8 assets.
+- **No economic edge.** In volatility targeting the GARCH models track the target best, and Sharpe ratios differ by at most 0.07 against a standard error of about 0.36.
+
+<Figure
+  src={varBacktest}
+  alt="Dot plot of 1% Value-at-Risk breach rates for each model with normal and conformal quantiles, and a bar chart of assets with clustered breaches."
+  title="1% Value-at-Risk from each variance forecast."
+  caption="The conformal correction brings every model near the 1% target, but cannot fix the clustered breaches of the foundation models."
+/>
+
+## Case study: the November 2026 sell-off
+
+November 2026 is the sharpest test in the sample, and it falls after every model's pretraining data: an AI-led sell-off in the US on 5 November, a global fall on 20 November and a whipsaw rebound on 23 November.
+
+<Figure
+  src={shock}
+  alt="Line chart of Nasdaq realized volatility from October to December 2026 with one-day-ahead forecasts from the historical average, GJR-GARCH, Chronos-3 and Chronos-3 with the daily return."
+  title="Nasdaq: realized volatility vs. one-day-ahead forecasts."
+  caption="On the evening of 5 November, zero-shot Chronos-3 raised its Garman–Klass forecast for the Nasdaq by 15%, GJR-GARCH by 73%. With the return as an input, Chronos-3 raised it by 97%."
+/>
+
+Every model forecast too little during the shock and too much after it. The differences are in how much, and in how quickly each model reacted.
+
+<Figure
+  src={bias}
+  alt="Dot plots of mean forecast variance over realized variance for each model, before, during and after the November 2026 shock."
+  title="Forecast level against realized variance, by phase."
+  caption="1-day forecasts on 13 asset-proxy series. Left of 1 means too low. With 9–25 days per phase this is a description, not a test."
+/>
+
+## What this means
+
+- For forecasting volatility today, a well-specified **log-HAR with leverage**, or GJR-GARCH, remains the model to beat: cheap, transparent and at least as accurate.
+- Foundation models are a **credible second opinion**: with the right input and past-only calibration they tie at 1 day, and their errors differ enough to make a combination with a classical model the most reliable forecast tested.
+- What they need is **information and structure, not just scale**. Their remaining weakness, mean reversion after shocks, is something the classical models are built to know.
+
+<Callout>The weak point of the foundation models is specific, and it shows up in every test: they are slow to follow volatility up, and once it is high they expect it to stay high.</Callout>
